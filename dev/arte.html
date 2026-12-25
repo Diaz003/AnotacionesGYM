@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head>
+<body><canvas id="gl"></canvas><script src="../js/visor3d.js"></script><script>
+// Dibuja cada figura dos veces: la base (blanca, sin músculos) y otra con los músculos en rojo puro.
+// Con la diferencia se saca una máscara: así el neón se pinta en la app con el color que elijas.
+(async () => {
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 320), H = +(q.get('h') || 320);
+const gl = document.getElementById('gl');
+gl.style.width = W + 'px'; gl.style.height = H + 'px';
+const lista = JSON.parse(q.get('lista'));
+const v = await Visor3D.crear(gl, { base: '../modelos/', captura: true, dpr: 1, interactivo: false, margen: +(q.get('margen') || 1.0), neon: '#ffffff', halo: false });
+window.res = {};
+for (const [nombre, id, t, az, el] of lista) {
+  v.mostrar(id);
+  if (az !== null && az !== undefined) v.vista(az, el ?? undefined);
+  const mus = Visor3D.musculosDe(id) || { p: [], s: [] };
+  v.cuerpo.setMusculos({ p: [], s: [] }); v.pose(t);
+  const base = gl.toDataURL('image/png');
+  v.cuerpo.setMusculos(mus, { p: '#ff0000', s: '#ff8c8c' }); v.pose(t);
+  const brillo = gl.toDataURL('image/png');
+  res[nombre] = [base, brillo];
+}
+window.listo = true;
+})().catch((e) => { window.err = String(e && e.stack || e); window.listo = true; });
+</script></body></html>

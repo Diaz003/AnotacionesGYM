@@ -1,0 +1,194 @@
+{
+ "sentadilla": {
+  "nombre": "Sentadilla con barra", "equipo": "Barra y rack",
+  "pasos": [
+   "Pon la barra en el rack a la altura del pecho y métete debajo: tiene que apoyar en la parte alta de la espalda, no en el cuello.",
+   "Agarra un poco más ancho que los hombros, saca la barra y da dos pasos atrás. Pies a la anchura de los hombros y puntas un poco hacia fuera.",
+   "Coge aire, aprieta el abdomen y baja echando la cadera atrás con el pecho arriba, hasta que los muslos queden paralelos al suelo.",
+   "Sube empujando el suelo con todo el pie y suelta el aire al final."
+  ],
+  "consejos": ["Las rodillas van hacia donde apuntan los pies.", "Mira al frente o un poco hacia abajo.", "Pon los topes de seguridad del rack a una altura en la que puedas soltar la barra."],
+  "errores": ["Meter las rodillas hacia dentro al subir.", "Levantar los talones.", "Redondear la espalda abajo del todo."],
+  "ref": "3–5 series de 5–10 repeticiones", "yt": "sentadilla con barra técnica correcta"
+ },
+ "zancadas": {
+  "nombre": "Zancadas con mancuernas", "equipo": "Mancuernas",
+  "pasos": [
+   "De pie, con una mancuerna en cada mano y los brazos estirados a los lados.",
+   "Da un paso largo hacia delante y apoya bien todo el pie.",
+   "Baja en vertical hasta que la rodilla de atrás casi toque el suelo y las dos rodillas formen unos 90º.",
+   "Empuja con el talón de la pierna de delante para volver arriba. Alterna piernas o haz primero todas las de un lado."
+  ],
+  "consejos": ["Tronco recto: baja la cadera, no te inclines hacia delante.", "Paso más largo, más glúteo. Paso más corto, más cuádriceps."],
+  "errores": ["Dar un paso tan corto que la rodilla se va muy por delante del pie.", "Que la rodilla de delante se meta hacia dentro.", "Golpear el suelo con la rodilla de atrás."],
+  "ref": "3 series de 8–12 por pierna", "yt": "zancadas con mancuernas técnica"
+ },
+ "hip-thrust": {
+  "nombre": "Hip thrust", "equipo": "Barra y banco",
+  "pasos": [
+   "Siéntate en el suelo con la parte alta de la espalda apoyada en el borde de un banco y la barra encima de la cadera (con almohadilla).",
+   "Apoya los pies a la anchura de la cadera, con las rodillas dobladas.",
+   "Empuja con los talones y sube la cadera hasta que el cuerpo quede recto de los hombros a las rodillas.",
+   "Aprieta los glúteos un segundo arriba y baja controlando."
+  ],
+  "consejos": ["Arriba, las espinillas tienen que quedar casi verticales: si no, mueve los pies.", "Mete un poco la barbilla para no arquear la zona lumbar."],
+  "errores": ["Subir arqueando la espalda en vez de con la cadera.", "Empujar con las puntas de los pies.", "Bajar de golpe."],
+  "ref": "3–4 series de 8–12 repeticiones", "yt": "hip thrust con barra técnica"
+ },
+ "gemelos": {
+  "nombre": "Elevación de gemelos", "equipo": "Escalón y mancuernas",
+  "pasos": [
+   "Ponte con la parte delantera de los pies en un escalón o un disco y los talones en el aire.",
+   "Coge una mancuerna en cada mano o apóyate en algo para no perder el equilibrio.",
+   "Sube todo lo que puedas poniéndote de puntillas.",
+   "Baja despacio hasta notar el estiramiento, con los talones por debajo del escalón."
+  ],
+  "consejos": ["Haz una pausa de un segundo arriba y otra abajo.", "Rodillas casi estiradas, pero sin bloquear."],
+  "errores": ["Rebotar abajo.", "Hacer medio recorrido.", "Inclinar el cuerpo hacia delante."],
+  "ref": "3–4 series de 12–20 repeticiones", "yt": "elevacion de gemelos de pie técnica"
+ },
+ "peso-muerto-rumano": {
+  "nombre": "Peso muerto rumano", "equipo": "Barra",
+  "pasos": [
+   "De pie con la barra en las manos, agarre a la anchura de los hombros y las rodillas un poco dobladas.",
+   "Echa la cadera hacia atrás y deja que la barra baje pegada a las piernas, con la espalda recta.",
+   "Baja hasta notar que se estiran los isquios, más o menos por debajo de las rodillas.",
+   "Vuelve arriba empujando la cadera hacia delante y apretando los glúteos."
+  ],
+  "consejos": ["Las rodillas casi no se mueven: el movimiento es de cadera.", "La barra va pegada al cuerpo todo el rato."],
+  "errores": ["Redondear la espalda para bajar más.", "Convertirlo en una sentadilla doblando mucho las rodillas.", "Separar la barra de las piernas."],
+  "ref": "3 series de 8–10 repeticiones", "yt": "peso muerto rumano técnica correcta"
+ },
+ "press-banca": {
+  "nombre": "Press de banca", "equipo": "Barra y banco",
+  "pasos": [
+   "Túmbate en el banco con los ojos debajo de la barra y los pies bien apoyados en el suelo.",
+   "Agarra la barra un poco más ancho que los hombros, junta las escápulas y saca la barra del soporte.",
+   "Baja la barra controlada hasta rozar la parte baja del pecho, con los codos a unos 45º del cuerpo.",
+   "Empuja hacia arriba hasta estirar los brazos."
+  ],
+  "consejos": ["Si vas pesado, que alguien te ayude o usa los topes de seguridad.", "Glúteos y hombros pegados al banco toda la serie."],
+  "errores": ["Rebotar la barra en el pecho.", "Abrir los codos a 90º.", "Levantar el culo del banco."],
+  "ref": "3–4 series de 6–10 repeticiones", "yt": "press de banca técnica correcta"
+ },
+ "press-inclinado": {
+  "nombre": "Press inclinado con mancuernas", "equipo": "Mancuernas y banco inclinado",
+  "pasos": [
+   "Pon el banco a unos 30º y siéntate con una mancuerna encima de cada muslo.",
+   "Túmbate llevando las mancuernas a los lados del pecho, con las palmas hacia delante.",
+   "Empuja hacia arriba hasta que casi se toquen encima del pecho.",
+   "Baja despacio hasta notar que se estira el pecho."
+  ],
+  "consejos": ["Con más inclinación trabaja más el hombro: con 30º es suficiente.", "Las muñecas rectas, encima de los codos."],
+  "errores": ["Chocar las mancuernas arriba.", "Bajar muy rápido.", "Arquear mucho la espalda."],
+  "ref": "3 series de 8–12 repeticiones", "yt": "press inclinado con mancuernas técnica"
+ },
+ "flexiones": {
+  "nombre": "Flexiones", "equipo": "Peso corporal",
+  "pasos": [
+   "Manos en el suelo un poco más anchas que los hombros, piernas estiradas y el cuerpo recto de la cabeza a los talones.",
+   "Aprieta el abdomen y los glúteos para que la cadera no se hunda.",
+   "Baja el pecho hasta casi tocar el suelo, con los codos a unos 45º.",
+   "Empuja el suelo y vuelve arriba sin perder la línea recta."
+  ],
+  "consejos": ["Si te cuestan, apoya las rodillas o pon las manos en un banco.", "Para hacerlas más difíciles, pon los pies en alto."],
+  "errores": ["Dejar caer la cadera.", "Hacer medio recorrido.", "Adelantar la cabeza."],
+  "ref": "3 series hasta casi no poder más", "yt": "flexiones técnica correcta"
+ },
+ "remo-barra": {
+  "nombre": "Remo con barra", "equipo": "Barra",
+  "pasos": [
+   "De pie, coge la barra con las manos un poco más anchas que los hombros.",
+   "Inclina el tronco hacia delante con la espalda recta y las rodillas un poco dobladas, con la barra colgando.",
+   "Tira de la barra hacia el ombligo llevando los codos atrás y juntando las escápulas.",
+   "Baja controlando hasta estirar los brazos."
+  ],
+  "consejos": ["Cuanto más inclinado, más trabaja la espalda: no subas el tronco al tirar.", "Aprieta el abdomen para proteger la zona lumbar."],
+  "errores": ["Dar tirones con la espalda.", "Redondear la columna.", "Tirar solo con los brazos."],
+  "ref": "3–4 series de 8–10 repeticiones", "yt": "remo con barra técnica"
+ },
+ "peso-muerto": {
+  "nombre": "Peso muerto", "equipo": "Barra",
+  "pasos": [
+   "Pies a la anchura de la cadera, con la barra encima de la mitad del pie.",
+   "Baja la cadera y agarra la barra justo por fuera de las piernas. Pecho arriba y espalda recta.",
+   "Coge aire, aprieta el abdomen y levanta empujando el suelo, con la barra pegada a las piernas.",
+   "Termina arriba con la cadera y vuelve a bajar controlando por el mismo camino."
+  ],
+  "consejos": ["Piensa en empujar el suelo, no en tirar de la barra.", "Empieza con poco peso hasta que la técnica te salga sola."],
+  "errores": ["Redondear la espalda.", "Separar la barra de las piernas.", "Echarse hacia atrás arriba del todo."],
+  "ref": "3–5 series de 3–6 repeticiones", "yt": "peso muerto convencional técnica correcta"
+ },
+ "elevaciones-laterales": {
+  "nombre": "Elevaciones laterales", "equipo": "Mancuernas",
+  "pasos": [
+   "De pie, con una mancuerna en cada mano a los lados y los codos un poco doblados.",
+   "Sube los brazos hacia los lados hasta la altura de los hombros.",
+   "Arriba, los codos tienen que quedar un poco por encima de las muñecas.",
+   "Baja despacio, sin dejar caer las mancuernas."
+  ],
+  "consejos": ["Mejor poco peso y bien hecho: es un músculo pequeño.", "Inclinarte un poco hacia delante ayuda a notarlo más."],
+  "errores": ["Balancear el cuerpo para subir.", "Subir los hombros hacia las orejas.", "Subir por encima de los hombros."],
+  "ref": "3–4 series de 12–15 repeticiones", "yt": "elevaciones laterales técnica correcta"
+ },
+ "curl-martillo": {
+  "nombre": "Curl martillo", "equipo": "Mancuernas",
+  "pasos": [
+   "De pie, una mancuerna en cada mano con las palmas mirándose, como si cogieras un martillo.",
+   "Codos pegados al cuerpo.",
+   "Sube las mancuernas doblando los codos, sin girar las muñecas.",
+   "Baja despacio hasta estirar los brazos."
+  ],
+  "consejos": ["También trabaja el antebrazo y hace el brazo más ancho.", "Puedes alternar los brazos."],
+  "errores": ["Balancear el cuerpo.", "Adelantar los codos.", "Bajar de golpe."],
+  "ref": "3 series de 10–12 repeticiones", "yt": "curl martillo técnica"
+ },
+ "triceps-polea": {
+  "nombre": "Tríceps en polea", "equipo": "Polea alta",
+  "pasos": [
+   "Ponte de frente a la polea alta con la barra o la cuerda y los pies a la anchura de la cadera.",
+   "Codos pegados al cuerpo y el tronco un poco inclinado hacia delante.",
+   "Empuja hacia abajo hasta estirar los brazos del todo, moviendo solo los antebrazos.",
+   "Sube controlando hasta que los antebrazos queden más o menos horizontales."
+  ],
+  "consejos": ["Los codos no se mueven: son la bisagra.", "Con cuerda puedes abrir las manos abajo para apretar más."],
+  "errores": ["Separar los codos del cuerpo.", "Echar el peso del cuerpo encima.", "Dejar que la polea suba de golpe."],
+  "ref": "3 series de 10–15 repeticiones", "yt": "extension de triceps en polea alta técnica"
+ },
+ "crunch": {
+  "nombre": "Crunch abdominal", "equipo": "Esterilla",
+  "pasos": [
+   "Túmbate boca arriba con las rodillas dobladas y los pies en el suelo.",
+   "Pon las manos en el pecho o tocando las sienes, sin tirar del cuello.",
+   "Sube los hombros del suelo encogiendo el abdomen, como si acercaras las costillas a la cadera.",
+   "Baja despacio sin apoyar del todo la cabeza."
+  ],
+  "consejos": ["El recorrido es corto: no hace falta sentarse.", "Suelta el aire al subir."],
+  "errores": ["Tirar de la cabeza con las manos.", "Hacerlo con impulso.", "Despegar la zona lumbar del suelo."],
+  "ref": "3 series de 15–20 repeticiones", "yt": "crunch abdominal técnica correcta"
+ },
+ "plancha": {
+  "nombre": "Plancha", "equipo": "Peso corporal", "unidad": "s",
+  "pasos": [
+   "Apoya los antebrazos en el suelo con los codos debajo de los hombros.",
+   "Estira las piernas y apóyate en las puntas de los pies.",
+   "Aprieta el abdomen y los glúteos para que el cuerpo quede recto como una tabla.",
+   "Aguanta respirando con normalidad."
+  ],
+  "consejos": ["Mejor tres planchas de 30 segundos bien hechas que una de dos minutos mal hecha.", "Mira al suelo para tener el cuello recto."],
+  "errores": ["Dejar caer la cadera.", "Subir el culo.", "Aguantar la respiración."],
+  "ref": "3 series de 30–60 segundos", "yt": "plancha abdominal técnica"
+ },
+ "elevacion-piernas": {
+  "nombre": "Elevación de piernas colgado", "equipo": "Barra de dominadas",
+  "pasos": [
+   "Cuélgate de una barra con los brazos estirados y el cuerpo quieto.",
+   "Aprieta el abdomen y sube las piernas dobladas hasta la altura de la cadera, o más si puedes.",
+   "Al final, intenta llevar la pelvis un poco hacia arriba.",
+   "Baja despacio sin balancearte."
+  ],
+  "consejos": ["Si no aguantas colgado, hazlo en la silla romana apoyando los antebrazos.", "Con las rodillas dobladas es más fácil; estiradas, más difícil."],
+  "errores": ["Balancearte para subir.", "Bajar de golpe.", "Subir solo con la cadera sin notar el abdomen."],
+  "ref": "3 series de 8–15 repeticiones", "yt": "elevacion de piernas colgado técnica"
+ }
+}

@@ -1,0 +1,32 @@
+Copyright (c) 2025-2026 Zaid (github.com/Diaz003). Todos los derechos reservados.
+
+Este proyecto es público para que se pueda ver y usar desde el navegador, pero NO es
+software libre ni open source.
+
+Sin permiso por escrito del autor NO está permitido:
+  - copiar, modificar o redistribuir este código, entero o en parte;
+  - usarlo dentro de otros proyectos, apps, productos o servicios;
+  - venderlo, publicarlo en tiendas o usarlo con fines comerciales.
+
+Sí está permitido verlo en GitHub y usar la app para apuntar tus propios datos.
+
+Son originales de este proyecto y también están cubiertos por esta licencia: el diseño
+de la app, los movimientos de los ejercicios, las máquinas, las miniaturas y figuras
+(img/), las insignias de rangos y logros, las frases, los consejos, los textos de
+técnica y la selección y traducción de la tabla de alimentos (js/alimentos.js).
+
+NO están cubiertos por esta licencia (son de sus autores, con su propia licencia;
+detalles en LICENCIAS-TERCEROS.md):
+  - three.js, dentro de js/visor3d.js: licencia MIT;
+  - la malla y el esqueleto base del cuerpo 3D (modelos/), sacados de MakeHuman: CC0;
+  - ZXing, dentro de js/escaner.js: licencia Apache 2.0;
+  - la fuente Barlow (fonts/): SIL Open Font License 1.1 (ver fonts/OFL.txt);
+  - los valores de la tabla de alimentos: CIQUAL 2025 (ANSES, Licence Ouverte 2.0)
+    y USDA SR28 (dominio público);
+  - los datos de productos que se consultan al escanear: Open Food Facts (ODbL).
+
+El software se ofrece "tal cual", sin garantías de ningún tipo. La técnica, las calorías,
+el 1RM, las sugerencias de peso y los rangos son orientativos y no sustituyen a un
+profesional.
+
+Para pedir permiso: abre un issue en el repositorio.

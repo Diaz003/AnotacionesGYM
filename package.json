@@ -1,0 +1,16 @@
+{
+  "name": "anotacionesgym",
+  "version": "4.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Solo hace falta para volver a generar los paquetes (muñeco 3D y lector de códigos). La app en sí no necesita instalar nada.",
+  "scripts": {
+    "muneco": "esbuild src/entrada.js --bundle --minify --format=iife --target=es2020,safari15 --legal-comments=eof --outfile=js/visor3d.js",
+    "escaner": "esbuild src/escaner.js --bundle --minify --format=esm --target=es2020,safari15 --legal-comments=eof \"--banner:js=/*! Lector de códigos con ZXing (https://github.com/zxing-js/library), licencia Apache 2.0: ver LICENCIAS-TERCEROS.md */\" --outfile=js/escaner.js"
+  },
+  "devDependencies": {
+    "@zxing/library": "0.21.3",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

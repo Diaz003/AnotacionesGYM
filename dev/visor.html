@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}
+.g{display:grid;grid-template-columns:repeat(var(--n,3),var(--s,300px));gap:0}
+canvas.o{width:var(--s,300px);height:var(--s,300px);display:block;background:radial-gradient(circle at 50% 42%,#1d1d22,#000 72%)}
+#gl{position:absolute;left:-9999px;width:var(--s,300px);height:var(--s,300px)}
+.l{position:relative}.l span{position:absolute;left:6px;top:4px;color:#fff;font:12px sans-serif;opacity:.75}
+</style></head><body><canvas id="gl"></canvas><div class="g" id="g"></div>
+<script src="../js/visor3d.js"></script>
+<script>
+(async () => {
+const q=new URLSearchParams(location.search);
+const ids=(q.get('ej')||'curl-biceps').split(',');
+const ts=(q.get('t')||'0,0.5,1').split(',').map(Number);
+const az=q.get('az'); const S=Number(q.get('s')||300);
+const g=document.getElementById('g'); g.style.setProperty('--n', ts.length); document.body.style.setProperty('--s', S+'px');
+const gl=document.getElementById('gl');
+try {
+const v=await Visor3D.crear(gl,{base:'../modelos/',captura:true,dpr:1,interactivo:false, az: az!=null?Number(az):undefined, el: q.get('el')!=null?Number(q.get('el')):undefined, neon: q.get('neon')||'#ff2e88'});
+for(const id of ids){ v.mostrar(id); for(const t of ts){
+  const d=document.createElement('div'); d.className='l';
+  const c=document.createElement('canvas'); c.className='o'; c.width=S; c.height=S; d.appendChild(c);
+  const s=document.createElement('span'); s.textContent=id+' t='+t; d.appendChild(s); g.appendChild(d);
+  v.pose(t); c.getContext('2d').drawImage(gl,0,0,S,S);
+}}
+} catch(e) { window.err = String(e && e.stack || e); }
+window.listo=true;
+})();
+</script></body></html>
