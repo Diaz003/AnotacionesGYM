@@ -13,7 +13,7 @@
 
 [**Abrir la app**](https://diaz003.github.io/AnotacionesGYM/)
 
-<img src="docs/capturas.jpg" alt="Pantallas de Hoy, descanso con alarma, mapa de rangos y comida" width="100%">
+<img src="docs/capturas.webp" alt="Pantallas de Hoy, ejercicios, técnica en 3D y mapa de rangos" width="100%">
 
 </div>
 
@@ -21,13 +21,21 @@
 
 ## Qué es
 
-La versión 4. La anterior funcionaba, pero tenía pinta de app genérica, el muñeco era feo (y en la elevación de piernas tenía los pies al revés) y las calorías por foto se las inventaba la IA. Así que la he rehecho entera:
+Una libreta de gym para el móvil, hecha a mi gusto. Apuntas las series, te dice qué peso toca, cuenta el descanso, lleva la comida y te enseña cada ejercicio con un muñeco 3D.
 
-- **Muñeco nuevo**, con un cuerpo humano de verdad (base de MakeHuman) y esqueleto. Hace los 31 ejercicios con su máquina, coge bien las barras y los músculos que trabajan se encienden en neón.
-- **Diseño negro, blanco y neón**, con figuras de fondo, kanji y frases tipo anime. El color neón lo eliges tú y también puedes poner tus propias frases.
+**Lo nuevo de la versión 5 es el muñeco.** El de antes tenía los músculos pintados a ojo y en muchos ejercicios no caían en su sitio. Ahora:
+
+- **Músculos de verdad.** Salen de un atlas de anatomía: cada uno con su forma, su sitio y sus fibras (dorsal, vasto externo, parte alta del pecho, gemelos, abdomen por tramos…).
+- **Se enciende lo que trabaja.** En el press inclinado, la parte alta del pecho. En las elevaciones laterales, la cabeza del medio del hombro. Lo que solo ayuda va más suave.
+- **Los 31 ejercicios, repasados.** Las manos cogen la barra, los pies pisan, la espalda apoya en el respaldo y nada se atraviesa.
+- **Mapa de rangos con el cuerpo nuevo**, de frente y de espaldas.
+
+Y lo de siempre:
+
 - **Comida con números reales**: una tabla oficial con 255 alimentos y un **escáner de códigos de barras** que lee la etiqueta del producto. Nada de calorías inventadas.
 - **Tu música dentro de la app**: pones tus mp3 y, cuando acaba el descanso, **baja la música y pita fuerte**.
 - **Te dice qué peso poner**, tiene **calculadora de discos**, **rangos por músculo**, **rachas**, **logros** y **consejos** que salen de tus datos.
+- **Diseño negro, blanco y neón**, con frases tipo anime. El color y las frases los eliges tú.
 
 Todo se guarda en el móvil. No hay cuentas ni servidores.
 
@@ -37,21 +45,21 @@ Todo se guarda en el móvil. No hay cuentas ni servidores.
 
 <div align="center">
 
-<img src="docs/muneco.gif" width="300" alt="El muñeco 3D haciendo varios ejercicios con los músculos en neón">
+<img src="docs/muneco.webp" width="420" alt="El muñeco 3D haciendo varios ejercicios con los músculos que trabajan en neón">
 
 | Hoy | Entrenar | Técnica en 3D |
 |:---:|:---:|:---:|
-| <img src="docs/hoy.jpg" width="250" alt="Pantalla de Hoy con la frase del día y la racha"> | <img src="docs/descanso.jpg" width="250" alt="Series apuntadas, peso sugerido y descanso"> | <img src="docs/tecnica.jpg" width="250" alt="Muñeco 3D enseñando la técnica"> |
+| <img src="docs/hoy.webp" width="250" alt="Pantalla de Hoy con la frase del día y la racha"> | <img src="docs/descanso.webp" width="250" alt="Series apuntadas, peso sugerido y descanso"> | <img src="docs/tecnica.webp" width="250" alt="Muñeco 3D enseñando la técnica"> |
 
 | Comida | Añadir alimento | Escáner |
 |:---:|:---:|:---:|
-| <img src="docs/comida.jpg" width="250" alt="Comidas del día con calorías y macros"> | <img src="docs/anadir.jpg" width="250" alt="Buscando pechuga de pollo en la tabla oficial"> | <img src="docs/escaner.jpg" width="250" alt="Resultado de escanear un código de barras"> |
+| <img src="docs/comida.webp" width="250" alt="Comidas del día con calorías y macros"> | <img src="docs/anadir.webp" width="250" alt="Buscando pechuga de pollo en la tabla oficial"> | <img src="docs/escaner.webp" width="250" alt="Resultado de escanear un código de barras"> |
 
 | Rangos | Logros | Música |
 |:---:|:---:|:---:|
-| <img src="docs/rangos.jpg" width="250" alt="Mapa del cuerpo con el rango de cada músculo"> | <img src="docs/logros.jpg" width="250" alt="Racha de semanas y logros"> | <img src="docs/musica.jpg" width="250" alt="Reproductor con tus canciones y ajustes de la alarma"> |
+| <img src="docs/rangos.webp" width="250" alt="Mapa del cuerpo con el rango de cada músculo"> | <img src="docs/logros.webp" width="250" alt="Racha de semanas y logros"> | <img src="docs/musica.webp" width="250" alt="Reproductor con tus canciones y ajustes de la alarma"> |
 
-<sub>Capturas con datos de ejemplo. Con otro color neón se ve así: <a href="docs/cian.jpg">cian</a>.</sub>
+<sub>Capturas con datos de ejemplo. Con otro color neón se ve así: <a href="docs/cian.webp">cian</a>.</sub>
 
 </div>
 
@@ -66,7 +74,7 @@ Todo se guarda en el móvil. No hay cuentas ni servidores.
 | **Qué peso poner** | Doble progresión: si hice todas las series en el tope del rango, sube; si no, una rep más. En las asistidas, menos ayuda |
 | **Descanso con alarma** | Cuenta atrás al apuntar una serie, con aviso suave en 3, 2, 1 y pitido fuerte al final. Mientras pita, baja la música |
 | **Calculadora de discos** | Pones el peso total y te dice qué discos poner en cada lado, con los discos que haya en tu gym |
-| **Técnica en 3D** | 31 ejercicios con su animación: se gira con el dedo y se ven los músculos que trabajan |
+| **Técnica en 3D** | 31 ejercicios con su animación y su máquina: se gira con el dedo y se encienden los músculos que trabajan. También puedes crear los tuyos |
 | **Comida (tabla oficial)** | 255 alimentos con raciones de casa (1 filete, 1 lata, 1 vaso…). Buscas, eliges la ración y se suma al plato |
 | **Escáner de códigos** | Apuntas la cámara al envase y saca los datos de su etiqueta. Si no está, lo copias de la etiqueta una vez y se queda guardado |
 | **Tu música** | Importas tus canciones desde Archivos, se quedan en el móvil y suenan sin internet. Con controles en la pantalla de bloqueo |
@@ -124,10 +132,10 @@ En **Comida**, toca **Escanear** y apunta al código de barras. La primera vez e
 ## Cómo está hecha
 
 - HTML, CSS y JavaScript sin frameworks. Las gráficas son SVG hechas a mano.
-- El cuerpo sale de MakeHuman y lo muevo con **three.js**. Las máquinas, los movimientos y el agarre de cada ejercicio son míos. Se carga solo cuando abres un ejercicio.
+- El cuerpo parte de MakeHuman y los músculos, de **BodyParts3D**, un atlas de anatomía: los he pasado de un cuerpo al otro con los guiones de [`dev/cuerpo/`](dev/cuerpo). Lo muevo con **three.js**. Las máquinas, los movimientos y el agarre de cada ejercicio son míos. Se carga solo cuando abres un ejercicio.
 - La música pasa por Web Audio para poder bajarla cuando pita (en iPhone el volumen no se puede tocar de otra forma), y el pitido se programa en el reloj del audio para que suene a su hora.
 - El escáner usa el lector del navegador si lo hay y, si no (iPhone), **ZXing**.
-- Funciona sin conexión gracias a un service worker.
+- Funciona sin conexión gracias a un service worker. Cuando sale una versión nueva, se actualiza sola.
 
 ```
 index.html            la app
@@ -141,7 +149,7 @@ img/                  miniaturas y figuras de fondo, con su máscara de músculo
 dev/                  herramientas y pruebas
 ```
 
-Para volver a generar los paquetes: `npm install`, `npm run muneco` y `npm run escaner`. Las pruebas están en `dev/pruebas.py` (lógica) y `dev/prueba.py` (pantallas).
+Para volver a generar los paquetes: `npm install`, `npm run muneco` y `npm run escaner`. El muñeco se fabrica con `dev/cuerpo/hacer.py`. Las pruebas están en `dev/pruebas.py` (lógica), `dev/prueba.py` (pantallas) y `dev/posturas.py` (que ningún ejercicio se atraviese).
 
 ---
 
@@ -149,6 +157,6 @@ Para volver a generar los paquetes: `npm install`, `npm run muneco` y `npm run e
 
 **Todos los derechos reservados.** Puedes ver el código y usar la app, pero no copiarla, modificarla ni usarla en otros proyectos sin permiso. Detalles en [`LICENSE`](LICENSE).
 
-three.js (MIT), MakeHuman (CC0), ZXing (Apache 2.0), la fuente Barlow (OFL) y los datos de CIQUAL, USDA y Open Food Facts son de sus autores: ver [`LICENCIAS-TERCEROS.md`](LICENCIAS-TERCEROS.md).
+three.js (MIT), MakeHuman (CC0), BodyParts3D (CC BY 4.0, © The Database Center for Life Science), ZXing (Apache 2.0), la fuente Barlow (OFL) y los datos de CIQUAL, USDA y Open Food Facts son de sus autores: ver [`LICENCIAS-TERCEROS.md`](LICENCIAS-TERCEROS.md).
 
 <div align="center"><sub>Hecho por <a href="https://github.com/Diaz003">Diaz003</a></sub></div>

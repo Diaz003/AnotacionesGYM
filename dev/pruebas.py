@@ -1,9 +1,9 @@
 """Pruebas de la lógica dentro del navegador (tabla, Open Food Facts, coach, discos, rangos, música y alarma).
-Uso: python3 dev/pruebas.py   (con el servidor en el puerto 8794)"""
+Uso: python dev/pruebas.py   (con el servidor en el puerto 8794)"""
 import asyncio, os, json
 from playwright.async_api import async_playwright
-ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"]
-DEMO = open(os.path.join(os.path.dirname(__file__), "demo.js")).read()
+from navegador import abrir, BASE
+DEMO = open(os.path.join(os.path.dirname(__file__), "demo.js"), encoding="utf-8").read()
 PRUEBAS = r"""async () => {
   const fallos = [], ok = [];
   const igual = (n, a, b) => { const s = JSON.stringify(a) === JSON.stringify(b); (s ? ok : fallos).push(s ? n : `${n}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
@@ -104,12 +104,12 @@ PRUEBAS = r"""async () => {
 }"""
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=ARGS)
+        b = await abrir(p, "--autoplay-policy=no-user-gesture-required")
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, locale="es-ES")
         pg = await ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto("http://127.0.0.1:8794/index.html#hoy"); await pg.wait_for_timeout(800)
+        await pg.goto(BASE + "index.html#hoy"); await pg.wait_for_timeout(800)
         await pg.evaluate(DEMO); await pg.reload(); await pg.wait_for_timeout(1000)
         r = await pg.evaluate(PRUEBAS)
         print(f"{r['ok']} bien, {len(r['fallos'])} mal")

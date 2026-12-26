@@ -1,4 +1,4 @@
-/* AnotacionesGYM v4 — arranque, pestañas y navegación. */
+/* AnotacionesGYM v5 — arranque, pestañas y navegación. */
 import { $, $$, icono, toast } from "./util.js";
 import * as D from "./datos.js";
 const { migracion } = D;
@@ -9,6 +9,8 @@ import { vistaComida } from "./comida.js";
 import { vistaStats } from "./stats.js";
 import { vistaAjustes } from "./ajustes.js";
 import { montarMini, configurarAudio } from "./musica-ui.js";
+import { descansoActivo } from "./descanso.js";
+import { sonando } from "./audio.js";
 import { comprobarLogros } from "./rangos.js";
 
 ponerNeon(D.db.ajustes.neon);
@@ -88,8 +90,14 @@ if (!Object.keys(D.db.logros).length) { comprobarLogros(undefined, true); D.db.l
 const aviso = migracion();
 if (aviso) setTimeout(() => toast(aviso, 3500), 600);
 
-// app instalable / sin conexión
+// app instalable / sin conexión. Si al abrirla había guardada una versión anterior, la nueva se baja sola y la app se
+// recarga en cuanto no molesta: sin descanso en marcha, sin música y sin nada a medio escribir.
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const sw = navigator.serviceWorker, habiaOtra = !!sw.controller;
+  const ocupado = () => descansoActivo() || sonando() || !!$("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+  let espera = 0;
+  const estrenar = () => { if (ocupado()) return; clearInterval(espera); D.guardar(true); location.reload(); };
+  sw.addEventListener("controllerchange", () => { if (!habiaOtra || espera) return; espera = setInterval(estrenar, 2000); estrenar(); });
+  window.addEventListener("load", () => sw.register("sw.js").catch(() => {}));
 }
 window.__gym = { ir, refrescar, pararTimer, D };

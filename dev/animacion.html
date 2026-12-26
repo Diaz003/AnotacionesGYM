@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}#gl{display:block}</style></head>
+<body><canvas id="gl"></canvas><script src="../js/visor3d.js"></script><script>
+// fotogramas de un ejercicio, dibujados al doble y reducidos para que salgan limpios (lo usa dev/docs.py)
+const q = new URLSearchParams(location.search), S = +(q.get("s") || 640), gl = document.getElementById("gl");
+gl.style.width = gl.style.height = `${S * 2}px`;
+const sal = document.createElement("canvas"); sal.width = sal.height = S;
+const g = sal.getContext("2d"); g.imageSmoothingQuality = "high";
+let v = null;
+window.fotogramas = async (id, n) => {
+  v ??= await Visor3D.crear(gl, { base: "../modelos/", captura: true, dpr: 1, interactivo: false, neon: q.get("neon") || "#ff2e88" });
+  v.mostrar(id);
+  const r = [];
+  for (let i = 0; i < n; i++) {
+    v.pose(0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n));
+    const f = g.createRadialGradient(S / 2, S * 0.62, 0, S / 2, S * 0.62, S * 0.62);
+    f.addColorStop(0, "#26060f"); f.addColorStop(1, "#050507");
+    g.fillStyle = f; g.fillRect(0, 0, S, S);
+    g.drawImage(gl, 0, 0, S, S);
+    r.push(sal.toDataURL("image/png"));
+  }
+  return r;
+};
+window.listo = true;
+</script></body></html>

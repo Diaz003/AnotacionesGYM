@@ -35,10 +35,19 @@ THE SOFTWARE.
 
 ## MakeHuman (cuerpo 3D)
 
-La malla base del cuerpo, los ajustes de forma y el esqueleto de `modelos/cuerpo.bin` y `modelos/cuerpo.json` salen de MakeHuman. Los he adaptado (proporciones, pesos de los huesos, zonas de músculos) con los scripts de `dev/cuerpo/`.
+La malla base del cuerpo, los ajustes de forma, el esqueleto y las coordenadas de textura de `modelos/cuerpo-5.bin` y `modelos/cuerpo-5.json` salen de MakeHuman. Los he adaptado (proporciones, pesos de los huesos, malla más suave) con los guiones de `dev/cuerpo/`.
 
 - Web: http://www.makehumancommunity.org
 - Licencia de esos recursos: CC0 1.0 (dominio público). No hace falta citarlo, pero lo cito igual.
+
+## BodyParts3D (músculos del cuerpo 3D)
+
+La forma y el sitio de los músculos de `modelos/musculos-5.png`, `modelos/relieve-5.webp`, `modelos/sombra-5.webp` y del relieve de `modelos/cuerpo-5.bin` salen de este atlas de anatomía, y por tanto también las imágenes del muñeco que hay en `img/` y `docs/`.
+
+- **BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International**
+- Web: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html
+- Licencia: https://creativecommons.org/licenses/by/4.0/deed.es (condiciones del atlas: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+- Qué he cambiado: he pasado los músculos del lado izquierdo al cuerpo de MakeHuman ajustando una piel a la otra, los he convertido en texturas (zonas, relieve, fibras y sombra) y he hecho el otro lado en espejo. El dorsal, el recto del abdomen y los lumbares los he trazado yo, y he retocado el muslo y la parte alta del pecho para que se parezcan a los de alguien que entrena. Los autores del atlas no tienen nada que ver con esta app.
 
 ## ZXing (lector de códigos de barras)
 

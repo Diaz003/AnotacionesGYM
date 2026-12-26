@@ -21,8 +21,8 @@ export const neonActual = () => getComputedStyle(document.documentElement).getPr
 // monta el muñeco en "cont"; si no hay WebGL, enseña la miniatura
 export function montarVisor(cont, anim, musculos, opciones = {}) {
   let v = null, destruido = false, io = null, visible = true, quiereJugar = !quieto();
-  cont.innerHTML = `<div class="cargando"><span class="girando" aria-hidden="true"></span>Cargando el muñeco…</div>`;
-  const plan = () => { if (!destruido) cont.innerHTML = `<span class="fig img-fallback"><img src="img/ej/${anim}.webp" alt=""><i style="-webkit-mask-image:url('img/ej/${anim}-m.webp');mask-image:url('img/ej/${anim}-m.webp')"></i></span>`; };
+  cont.innerHTML = `<div class="lienzo"><div class="cargando"><span class="girando" aria-hidden="true"></span>Cargando el muñeco…</div></div><div class="barra"></div>`;
+  const plan = () => { if (!destruido) cont.innerHTML = `<div class="lienzo"><span class="fig img-fallback"><img src="img/ej/${anim}.webp" alt=""><i style="-webkit-mask-image:url('img/ej/${anim}-m.webp');mask-image:url('img/ej/${anim}-m.webp')"></i></span></div>`; };
   const ctrl = {
     cambiar(nuevoAnim, mus) { anim = nuevoAnim; if (v) { v.mostrar(nuevoAnim, mus); if (quiereJugar && visible) v.play(); else v.pose(0.5); } else if (!destruido && cont.querySelector(".img-fallback")) plan(); },
     marcar(mus) { v && v.marcar(mus); },
@@ -31,9 +31,8 @@ export function montarVisor(cont, anim, musculos, opciones = {}) {
   cargarVisor().then(async (V) => {
     if (destruido) return;
     if (!V.soportado()) return plan();
-    cont.innerHTML = `<canvas aria-label="Muñeco 3D haciendo el ejercicio. Arrastra para girarlo."></canvas>
-      <span class="pista">Arrastra para girar</span>
-      <div class="controles">
+    cont.innerHTML = `<div class="lienzo"><canvas aria-label="Muñeco 3D haciendo el ejercicio. Arrastra para girarlo."></canvas></div>
+      <div class="barra"><span class="pista">Arrastra para girar</span>
         <button class="icono peq" type="button" data-vista aria-label="Volver a la vista inicial">${icono("girar")}</button>
         <button class="icono peq" type="button" data-play aria-label="${quiereJugar ? "Pausar" : "Reproducir"}">${icono(quiereJugar ? "pausa" : "play")}</button>
       </div>`;
@@ -62,15 +61,16 @@ export function montarVisor(cont, anim, musculos, opciones = {}) {
 }
 
 // fotos del muñeco con cada músculo pintado de un color (mapa de rangos)
-export async function fotosMapa(colores, { ancho = 360, alto = 640 } = {}) {
+export async function fotosMapa(colores, { ancho = 560, alto = 1080 } = {}) {
   const V = await cargarVisor();
   if (!V.soportado()) throw new Error("sin WebGL");
   const canvas = document.createElement("canvas");
   canvas.width = ancho; canvas.height = alto;
-  const v = await V.crear(canvas, { base: "modelos/", neon: neonActual(), captura: true, interactivo: false, dpr: 1, margen: 1.02 });
+  const v = await V.crear(canvas, { base: "modelos/", neon: neonActual(), captura: true, interactivo: false, dpr: 1, margen: 1 });
   try {
     v.mostrar("neutro");
     v.mapa(colores);
-    return { delante: v.foto(0, 0.04), detras: v.foto(180, 0.04) };
+    const [delante, detras] = v.fotos([0, 180], 0.04);
+    return { delante, detras };
   } finally { v.destruir(); }
 }

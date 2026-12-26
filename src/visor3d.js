@@ -1,4 +1,4 @@
-/* Visor 3D de AnotacionesGYM v4: cuerpo humano real (MakeHuman, CC0) + máquinas + animación.
+/* Visor 3D de AnotacionesGYM: cuerpo humano con sus músculos + máquinas + animación.
  * Uso:
  *   const v = await Visor3D.crear(canvas, { neon: "#ff2e88" });
  *   v.mostrar("curl-biceps"); v.play();   // o v.pose(0.5) para un fotograma fijo
@@ -23,7 +23,7 @@ function materiales(neon) {
     marco2: std(0x2c2c32, 0.5, 0.65),
     cojin: std(0x0d0d0e, 0.8, 0.0),
     cromo: std(0xe4e4ea, 0.14, 1),
-    disco: std(0x101012, 0.62, 0.15),
+    disco: std(0x101012, 0.78, 0.05),
     agarre: std(0x0c0c0d, 0.88, 0),
     suelo: std(0x0b0b0c, 0.95, 0),
     cable: std(0x111113, 0.4, 0.4),
@@ -81,7 +81,7 @@ class Equipo {
       const pts = [[2.2, -g / 2], [r * 0.9, -g / 2], [r, -g * 0.3], [r, g * 0.3], [r * 0.9, g / 2], [2.2, g / 2], [2.2, -g / 2]].map(([x, y]) => new THREE.Vector2(x, y));
       const grupo = new THREE.Group();
       grupo.add(this._mesh(new THREE.LatheGeometry(pts, 48), mat));
-      grupo.add(this._mesh(new THREE.CylinderGeometry(3.2, 3.2, g * 1.15, 24), "cromo"));
+      grupo.add(this._mesh(new THREE.CylinderGeometry(3.2, 3.2, g * 1.15, 24), "marco2"));
       // anillo de neón en el canto del disco
       const aro = this._mesh(new THREE.TorusGeometry(r * 0.985, Math.max(0.28, r * 0.016), 6, 64), "neon");
       aro.rotation.x = Math.PI / 2; grupo.add(aro);
@@ -142,6 +142,13 @@ function texturaSuelo(neon) {
   return t;
 }
 
+// si se piden los músculos de siempre del ejercicio, se pinta la versión afinada por piezas
+const igual = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
+function afinar(ex, mus) {
+  if (mus && !(igual(mus.p, ex.musculos.p) && igual(mus.s, ex.musculos.s))) return mus;
+  return ex.piezas || ex.musculos;
+}
+
 let datosCuerpo = null;
 export async function precargar(base) { datosCuerpo ||= cargar(base); return datosCuerpo; }
 
@@ -150,7 +157,7 @@ export async function crear(canvas, opciones = {}) {
   const neon = opciones.neon || "#ff2e88";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!opciones.captura });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opciones.dpr || 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;   // respeta el color del neón (no lo lava a blanco)
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -159,21 +166,24 @@ export async function crear(canvas, opciones = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.32;
+  scene.environmentIntensity = 0.16;
   pmrem.dispose();
 
   const cam = new THREE.PerspectiveCamera(28, 1, 5, 3000);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x0a0a0c, 0.55));
-  const sol = new THREE.DirectionalLight(0xffffff, 2.6);
-  sol.position.set(70, 260, 170);
+  // luces de estudio: giran con la cámara para que el relieve se marque igual por delante que por detrás
+  const luces = new THREE.Group(); scene.add(luces);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x08080a, 0.28));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.25);
+  sol.position.set(165, 250, 120);
   sol.castShadow = true;
   sol.shadow.mapSize.set(1024, 1024);
   Object.assign(sol.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 50, far: 700 });
   sol.shadow.radius = 4; sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.5;
-  scene.add(sol, sol.target);
-  // luces de contorno: neón por un lado, blanca fría por el otro
-  const contra = new THREE.DirectionalLight(new THREE.Color(neon), 2.6); contra.position.set(-190, 120, -150); scene.add(contra);
-  const contra2 = new THREE.DirectionalLight(0xdfe8ff, 1.6); contra2.position.set(200, 90, -140); scene.add(contra2);
+  const relleno = new THREE.DirectionalLight(0xeef0ff, 0.42); relleno.position.set(-150, 60, 190);
+  // contornos: neón por un lado, blanco frío por el otro
+  const contra = new THREE.DirectionalLight(new THREE.Color(neon), 3.0); contra.position.set(-190, 110, -140);
+  const contra2 = new THREE.DirectionalLight(0xdfe8ff, 1.9); contra2.position.set(190, 80, -170);
+  luces.add(sol, sol.target, relleno, contra, contra2);
 
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(300, 64), new THREE.ShadowMaterial({ opacity: 0.55 }));
   suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true;
@@ -183,28 +193,40 @@ export async function crear(canvas, opciones = {}) {
   scene.add(halo, suelo);
 
   const mats = materiales(neon);
-  const matCuerpo = materialCuerpo({ colP: neon, colS: new THREE.Color(neon).lerp(new THREE.Color(0xffffff), 0.55) });
+  const matCuerpo = materialCuerpo(datos, renderer, { colP: neon, colS: new THREE.Color(neon).lerp(new THREE.Color(0xffffff), 0.55) });
   const cuerpo = new Cuerpo(datos, matCuerpo);
   const equipo = new Equipo(mats);
   scene.add(cuerpo.mesh, equipo.g);
 
-  let ex = null, t = 0, az = 0, el = 0.2, dist = 400, distObj = 400, centro = new V(0, 70, 0), caja = new THREE.Box3();
+  let ex = null, t = 0, az = 0, el = 0.2, dist = 400, distObj = 400, puntos = [];
+  const mira = new V(0, 70, 0), miraObj = new V(0, 70, 0), centro = new V(0, 70, 0);
   let jugando = false, raf = 0, t0 = 0, arrastrando = false, ultimoX = 0, ultimoY = 0, velAz = 0, ultJ = null;
   const W = () => canvas.clientWidth || canvas.width, Hh = () => canvas.clientHeight || canvas.height;
 
   function aplicar(tt) {
     const J0 = resolver(ex, tt);
-    const T = { pelvis: J0.pelvis, up: J0.up, fwd: J0.fwd, clavicula: ex.clavicula, L: {}, R: {} };
+    const T = { pelvis: J0.pelvis, up: J0.up, fwd: J0.fwd, clavicula: ex.clavicula, curva: J0.curva, L: {}, R: {} };
     for (const k of ["L", "R"]) {
       const j = J0[k];
-      T[k] = { wr: j.wr, pe: j.pe, an: j.an, pk: j.pk, toe: j.toe, agarre: j.agarre, cierre: j.cierre ?? ex.cierre };
+      T[k] = { wr: j.wr, pe: j.pe, an: j.an, pk: j.pk, toe: j.toe, agarre: j.agarre, cierre: j.cierre ?? ex.cierre, puntera: j.puntera, conTronco: j.conTronco };
       // mano plana (flexiones, plancha...): dedos hacia delante y palma al suelo
       if (ex.manoPlana) {
         const h = Math.hypot(J0.up[0], J0.up[2]) > 0.3 ? [J0.up[0], 0, J0.up[2]] : [J0.fwd[0], 0, J0.fwd[2]];
-        T[k].mano = { dir: norm(add(norm(h), [0, -0.03, 0])), palma: [0, -1, 0] };
+        T[k].mano = { dir: norm(add(norm(h), [0, ex.manoSube ?? -0.03, 0])), palma: [0, -1, 0] };
+      }
+      // manos detrás de las orejas, codos abiertos
+      if (ex.manoCabeza) {
+        const s = k === "L" ? -1 : 1, d = J0.side.map((x) => -x * s);
+        T[k].mano = { dir: norm(add(add(J0.up.map((x) => x * 0.8), d, 0.2), J0.fwd, -0.5)), palma: norm(add(d, J0.fwd, 0.25)) };
+      }
+      // brazos cruzados: cada mano sobre el hombro contrario, con la palma en el pecho
+      if (ex.manoPecho) {
+        const s = k === "L" ? 1 : -1, f = J0.fwd;
+        T[k].mano = { dir: norm(add(add(J0.side.map((x) => x * s), J0.up, 0.75), f, -0.12)), palma: f.map((x) => -x) };
       }
     }
     const J = cuerpo.pose(T);
+    cuerpo.contraer(ex.exc ? 1 - tt : tt);
     J.t = tt;
     equipo.empezar();
     ex.equipo && ex.equipo(J, tt, equipo);
@@ -213,41 +235,48 @@ export async function crear(canvas, opciones = {}) {
     return J;
   }
 
+  // puntos que tienen que caber en la foto: el cuerpo entero (con su grosor) y las máquinas, que pueden asomar un poco menos
   function medir() {
-    caja.makeEmpty();
-    const b = new THREE.Box3();
+    puntos = [];
+    const caja = new THREE.Box3(), c = new THREE.Box3(), q = new V();
+    const pon = (p, r) => { const w = tv(p); w.r = r; puntos.push(w); caja.expandByPoint(w); };
+    const maquinas = [];
     for (const tt of [0, 0.5, 1]) {
       const J = aplicar(tt);
-      const pts = [J.head, add(J.head, J.up, 9)];
-      for (const k of ["L", "R"]) { const j = J[k]; pts.push(j.sh, j.el, j.wr, add(j.wr, j.dirMano, 17), j.hip, j.kn, j.an, add(j.toe, sub(j.toe, j.an), 0.35)); }
-      for (const p of pts) caja.expandByPoint(tv(p));
-      caja.expandByScalar(0); // nada
+      pon(add(J.head, J.up, 3), 9); pon(J.pelvis, 12); pon(J.chest, 12);
+      for (const k of ["L", "R"]) { const j = J[k]; pon(j.sh, 9); pon(j.el, 5); pon(add(j.wr, j.dirMano, 8), 7); pon(j.kn, 7); pon(j.an, 5); pon(add(j.toe, sub(j.toe, j.an), 0.3), 4); }
       equipo.g.updateMatrixWorld(true);
-      b.setFromObject(equipo.g, true); if (!b.isEmpty()) caja.union(b);
+      for (const o of equipo.g.children) {
+        if (!o.visible) continue;
+        c.setFromObject(o, true);
+        if (!c.isEmpty()) for (let i = 0; i < 8; i++) maquinas.push(new V(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z));
+      }
     }
-    caja.expandByVector(new V(9, 6, 9));
-    caja.min.y = Math.max(caja.min.y, -2);
     caja.getCenter(centro);
+    for (const m of maquinas) { q.copy(m).lerp(centro, 0.14); if (q.y < 0) q.y = 0; const w = q.clone(); w.r = 0; puntos.push(w); }
   }
+  // distancia y punto de mira para que todo quepa lo más grande posible desde el ángulo actual
   function encuadre() {
-    const w = W(), h = Hh(), asp = w / Math.max(h, 1);
-    const fov = (cam.fov * Math.PI) / 180, tvv = Math.tan(fov / 2), thh = tvv * asp;
+    const w = W(), h = Hh(), tvv = Math.tan((cam.fov * Math.PI) / 360), thh = tvv * w / Math.max(h, 1), m = opciones.margen || 1.05;
     const dir = new V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-    const f = dir.clone().negate();
-    const der = new V().crossVectors(f, new V(0, 1, 0)).normalize();
-    const arr = new V().crossVectors(der, f);
-    let need = 0; const q = new V();
-    for (let i = 0; i < 8; i++) {
-      q.set(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).sub(centro);
-      const x = q.dot(der), y = q.dot(arr), z = q.dot(dir);
-      need = Math.max(need, z + Math.abs(x) / thh, z + Math.abs(y) / tvv);
+    const der = new V(Math.cos(az), 0, -Math.sin(az)), arr = new V().crossVectors(dir, der);
+    const P = puntos.map((p) => { const d = p.clone().sub(centro); return [d.dot(der), d.dot(arr), d.dot(dir), p.r]; });
+    let sx = 0, sy = 0, D = 300;
+    for (let v = 0; v < 6; v++) {
+      D = 0;
+      for (const [x, y, z, r] of P) D = Math.max(D, z + (Math.abs(x - sx) + r) * m / thh, z + (Math.abs(y - sy) + r) * m / tvv);
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const [x, y, z, r] of P) { const k = 1 / (D - z); x0 = Math.min(x0, (x - sx - r) * k); x1 = Math.max(x1, (x - sx + r) * k); y0 = Math.min(y0, (y - sy - r) * k); y1 = Math.max(y1, (y - sy + r) * k); }
+      sx += (x0 + x1) / 2 * D; sy += (y0 + y1) / 2 * D;
     }
-    return need * (opciones.margen || 1.06);
+    miraObj.copy(centro).addScaledVector(der, sx).addScaledVector(arr, sy);
+    return D;
   }
   function colocarCamara() {
     cam.aspect = W() / Math.max(Hh(), 1); cam.updateProjectionMatrix();
     const dir = new V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-    cam.position.copy(centro).addScaledVector(dir, dist); cam.lookAt(centro);
+    cam.position.copy(mira).addScaledVector(dir, dist); cam.lookAt(mira);
+    luces.rotation.y = az;
   }
   let ultW = 0, ultH = 0;
   function redimensionar() {
@@ -260,19 +289,20 @@ export async function crear(canvas, opciones = {}) {
     raf = requestAnimationFrame(bucle);
     if (!t0) t0 = now;
     if (!arrastrando && Math.abs(velAz) > 0.0001) { az += velAz; velAz *= 0.92; distObj = encuadre(); }
-    dist += (distObj - dist) * 0.15;
+    dist += (distObj - dist) * 0.15; mira.lerp(miraObj, 0.15);
     if (ex) { t = fase(ex, now - t0); aplicar(t); }
     dibujar();
   }
   function mostrar(id, mus) {
     ex = EJERCICIOS3D[id] || EJERCICIOS3D.neutro;
     equipo.vaciar();
-    cuerpo.setMusculos(mus || ex.musculos);
+    cuerpo.setMusculos(afinar(ex, mus));
+    suelo.position.y = ex.suelo ?? 1.95; halo.position.y = suelo.position.y - 0.15;   // la planta del pie queda a 1,95
     az = ((opciones.az ?? ex.camara) * Math.PI) / 180;
     el = opciones.el ?? ex.elev ?? (ex.modo === "3d" ? 0.14 : 0.18);
     medir();
     redimensionar();
-    dist = distObj = encuadre();
+    dist = distObj = encuadre(); mira.copy(miraObj);
     t0 = 0;
     aplicar(0);
     dibujar();
@@ -285,7 +315,7 @@ export async function crear(canvas, opciones = {}) {
     velAz = -dx * 0.012; az += velAz;
     el = Math.min(0.75, Math.max(-0.05, el + dy * 0.006));
     distObj = encuadre();
-    if (!jugando) dibujar();
+    if (!jugando) { dist = distObj; mira.copy(miraObj); dibujar(); }
   };
   const arriba = () => { arrastrando = false; };
   if (opciones.interactivo !== false) {
@@ -301,23 +331,30 @@ export async function crear(canvas, opciones = {}) {
     pause() { jugando = false; cancelAnimationFrame(raf); },
     get jugando() { return jugando; },
     pose(tt) { if (!ex) return; t = tt; aplicar(tt); dibujar(); },
-    marcar(mus) { cuerpo.setMusculos(mus || (ex && ex.musculos)); if (!jugando && ex) dibujar(); },
+    marcar(mus) { cuerpo.setMusculos(ex ? afinar(ex, mus) : mus); if (!jugando && ex) dibujar(); },
     // mapa de rangos: cada músculo con su color; devuelve imágenes de frente y de espaldas
     mapa(colores, { halo: conHalo = false } = {}) {
       cuerpo.setMapa(colores);
-      halo.visible = conHalo;
+      halo.visible = suelo.visible = conHalo;
       if (!jugando && ex) dibujar();
     },
-    foto(azGrados, elev = 0.05, tipo = "image/png") { az = (azGrados * Math.PI) / 180; el = elev; dist = distObj = encuadre(); dibujar(); return renderer.domElement.toDataURL(tipo); },
-    girar(grados) { az += (grados * Math.PI) / 180; dist = distObj = encuadre(); dibujar(); },
-    vista(azGrados, elev) { az = (azGrados * Math.PI) / 180; if (elev !== undefined) el = elev; dist = distObj = encuadre(); dibujar(); },
-    reiniciarVista() { if (!ex) return; az = (ex.camara * Math.PI) / 180; el = ex.elev ?? (ex.modo === "3d" ? 0.14 : 0.18); dist = distObj = encuadre(); dibujar(); },
+    foto(azGrados, elev = 0.05, tipo = "image/png") { az = (azGrados * Math.PI) / 180; el = elev; dist = distObj = encuadre(); mira.copy(miraObj); dibujar(); return renderer.domElement.toDataURL(tipo); },
+    // varias fotos a la misma escala (para que delante y detrás midan lo mismo)
+    fotos(grados, elev = 0.05, tipo = "image/png") {
+      el = elev;
+      const vistas = grados.map((g) => { az = (g * Math.PI) / 180; const d = encuadre(); return { az, d, m: miraObj.clone() }; });
+      const d = Math.max(...vistas.map((v) => v.d)), y = vistas.reduce((n, v) => n + v.m.y, 0) / vistas.length;
+      return vistas.map((v) => { az = v.az; dist = distObj = d; v.m.y = y; mira.copy(miraObj.copy(v.m)); dibujar(); return renderer.domElement.toDataURL(tipo); });
+    },
+    girar(grados) { az += (grados * Math.PI) / 180; dist = distObj = encuadre(); mira.copy(miraObj); dibujar(); },
+    vista(azGrados, elev) { az = (azGrados * Math.PI) / 180; if (elev !== undefined) el = elev; dist = distObj = encuadre(); mira.copy(miraObj); dibujar(); },
+    reiniciarVista() { if (!ex) return; az = (ex.camara * Math.PI) / 180; el = ex.elev ?? (ex.modo === "3d" ? 0.14 : 0.18); dist = distObj = encuadre(); mira.copy(miraObj); dibujar(); },
     get J() { return ultJ; },
     destruir() {
       jugando = false; cancelAnimationFrame(raf);
       canvas.removeEventListener("pointerdown", abajo); canvas.removeEventListener("pointermove", mover);
       canvas.removeEventListener("pointerup", arriba); canvas.removeEventListener("pointercancel", arriba);
-      equipo.vaciar(); envRT.dispose(); renderer.dispose();
+      equipo.vaciar(); envRT.dispose(); matCuerpo.userData.enc.soltar(); renderer.dispose();
       try { renderer.forceContextLoss(); } catch (e) {}
     },
     get ejercicio() { return ex; },
@@ -326,7 +363,7 @@ export async function crear(canvas, opciones = {}) {
 }
 
 export const ids = Object.keys(EJERCICIOS3D);
-export const musculosDe = (id) => (EJERCICIOS3D[id] ? EJERCICIOS3D[id].musculos : null);
+export const musculosDe = (id) => (EJERCICIOS3D[id] ? afinar(EJERCICIOS3D[id]) : null);
 export function soportado() {
   try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch { return false; }
 }

@@ -1,5 +1,5 @@
 /* Guarda la app en el móvil para que funcione sin internet en el gym. */
-const CACHE = "anotacionesgym-v4.0.0";
+const CACHE = "anotacionesgym-v5.0.0";
 const ARCHIVOS = [
   "./",
   "index.html",
@@ -121,14 +121,17 @@ const ARCHIVOS = [
   "img/heroes/sentadilla.webp",
   "img/heroes/zancadas-m.webp",
   "img/heroes/zancadas.webp",
-  "modelos/cuerpo.bin",
-  "modelos/cuerpo.json",
+  "modelos/cuerpo-5.bin",
+  "modelos/cuerpo-5.json",
+  "modelos/musculos-5.png",
+  "modelos/relieve-5.webp",
+  "modelos/sombra-5.webp",
 ];
 // lo que no cambia entre versiones se sirve directamente de la caché
 const FIJO = /\/(img|fonts|icons|modelos)\/|visor3d\.js$|escaner\.js$|alimentos\.js$/;
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS.map((a) => new Request(a, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {

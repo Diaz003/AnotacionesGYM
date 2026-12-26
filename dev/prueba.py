@@ -2,15 +2,14 @@
 principales y guarda capturas en la carpeta que le digas. Muestra los errores de la consola."""
 import asyncio, sys, os
 from playwright.async_api import async_playwright
-ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
-BASE = "http://127.0.0.1:8794/index.html"
+from navegador import abrir, BASE
 SAL = sys.argv[1] if len(sys.argv) > 1 else "/tmp/cap"
-DEMO = open(os.path.join(os.path.dirname(__file__), "demo.js")).read()
+DEMO = open(os.path.join(os.path.dirname(__file__), "demo.js"), encoding="utf-8").read()
 
 async def main():
     os.makedirs(SAL, exist_ok=True)
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=ARGS)
+        b = await abrir(p)
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="es-ES")
         pg = await ctx.new_page()
         errs = []
@@ -18,7 +17,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(f"[pageerror] {e}"))
         pg.on("response", lambda r: errs.append(f"[{r.status}] {r.url}") if r.status >= 400 else None)
         cap = lambda n, full=False: pg.screenshot(path=f"{SAL}/{n}.png", full_page=full)
-        await pg.goto(BASE + "#hoy"); await pg.wait_for_timeout(800)
+        await pg.goto(BASE + "index.html#hoy"); await pg.wait_for_timeout(800)
         await pg.evaluate(DEMO)
         await pg.reload(); await pg.wait_for_timeout(1200)
         await cap("01-hoy"); await cap("01-hoy-largo", True)
@@ -26,6 +25,7 @@ async def main():
         await pg.click(".tabs [data-tab=gym]"); await pg.wait_for_timeout(700)
         await cap("02-gym")
         await pg.locator(".ejc").nth(1).locator("[data-add]").click(); await pg.wait_for_timeout(600)
+        await pg.evaluate("() => { const e = document.querySelectorAll('.ejc')[1]; window.scrollBy(0, e.getBoundingClientRect().top - 8); }"); await pg.wait_for_timeout(300)
         await cap("03-gym-descanso")
         await pg.click(".timer [data-t=x]"); await pg.wait_for_timeout(200)
         await pg.click(".cab [data-discos]"); await pg.wait_for_timeout(500)

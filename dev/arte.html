@@ -8,7 +8,7 @@ const W = +(q.get('w') || 320), H = +(q.get('h') || 320);
 const gl = document.getElementById('gl');
 gl.style.width = W + 'px'; gl.style.height = H + 'px';
 const lista = JSON.parse(q.get('lista'));
-const v = await Visor3D.crear(gl, { base: '../modelos/', captura: true, dpr: 1, interactivo: false, margen: +(q.get('margen') || 1.0), neon: '#ffffff', halo: false });
+const v = await Visor3D.crear(gl, { base: '../modelos/', captura: true, dpr: +(q.get('dpr') || 1), interactivo: false, margen: +(q.get('margen') || 1.0), neon: '#ffffff', halo: false });
 window.res = {};
 for (const [nombre, id, t, az, el] of lista) {
   v.mostrar(id);

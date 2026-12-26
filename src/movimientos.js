@@ -11,7 +11,7 @@ export { v3, add, sub, dot, cross, len, norm, mix, ik3 };
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerpAng = (a, b, t) => { let d = ((b - a) % 360 + 540) % 360 - 180; return a + d * t; };
 
-// medidas del cuerpo 3D (salen de modelos/cuerpo.json; 1 unidad ≈ 1,17 cm)
+// medidas del cuerpo 3D (salen de modelos/cuerpo-5.json; 1 unidad ≈ 1,17 cm)
 export const M = {
   torso: 38.8,                     // de la pelvis (centro entre caderas) a la altura de los hombros
   hombro: [16.70, 38.78, 2.08],    // hombro respecto a la pelvis: hacia fuera, arriba, delante
@@ -71,19 +71,27 @@ function manoRel(h, hip, torso) {
 // Devuelve objetivos para el cuerpo 3D: muñecas, tobillos y punta de los pies, más hacia dónde apuntan
 // codos (pe) y rodillas (pk). El cuerpo 3D recalcula con sus huesos reales dónde quedan codos y rodillas.
 function resolverPerfil(ex, t) {
-  const A = ex.A, B = ex.B;
-  const hip2 = lerp2(A.hip, B.hip, t);
-  const ta = lerpAng(A.torso, B.torso, t);
+  const A = ex.A, B = ex.B, C = ex.M || {};
+  // M (opcional): postura que se quiere a mitad de recorrido; se pasa por ella con una curva suave
+  const ck = 2 * t * (1 - t), pasa = (v, a, b, m) => v + (m - (a + b) / 2) * 2 * ck;
+  const por2 = (v, a, b, m) => (m ? [pasa(v[0], a[0], b[0], m[0]), pasa(v[1], a[1], b[1], m[1])] : v);
+  const hip2 = por2(lerp2(A.hip, B.hip, t), A.hip, B.hip, C.hip);
+  const ta = C.torso === undefined ? lerpAng(A.torso, B.torso, t) : pasa(lerp(A.torso, B.torso, t), A.torso, B.torso, C.torso);
   const u2 = d2(ta), f2d = [-u2[1], u2[0]];
   const up = D(u2), fwd = [0, -u2[0], -u2[1]], side = cross(up, fwd);
   const S2 = add2(add2(hip2, u2, M.hombro[1]), f2d, M.hombro[2]);
   const pelvis = P(hip2);
-  const J = { pelvis, up, fwd, side, chest: add(pelvis, up, M.torso), head: desde(pelvis, side, up, fwd, M.cabeza), L: {}, R: {} };
+  const J = { pelvis, up, fwd, side, chest: add(pelvis, up, M.torso), head: desde(pelvis, side, up, fwd, M.cabeza), curva: lerp(A.curva || 0, B.curva || 0, t), L: {}, R: {} };
   for (const s of [-1, 1]) {
     const k = s < 0 ? "L" : "R";
     // brazo
-    const hA = manoRel(lado(A.hand, s), A.hip, A.torso), hB = manoRel(lado(B.hand, s), B.hip, B.torso);
-    const h2 = arco2(hA, hB, t, lado(ex.handArc, s));
+    const ha = lado(A.hand, s), hb = lado(B.hand, s);
+    let h2;
+    if (ha.torso && hb.torso) h2 = manoRel({ torso: lerp2(ha.torso, hb.torso, t) }, hip2, ta);   // la mano va con el tronco
+    else {
+      const hA = manoRel(ha, A.hip, A.torso), hB = manoRel(hb, B.hip, B.torso);
+      h2 = por2(arco2(hA, hB, t, lado(ex.handArc, s)), hA, hB, C.hand);
+    }
     const hx = lerp(lado(A.handX ?? ex.handX ?? 19, s), lado(B.handX ?? ex.handX ?? 19, s), t);
     const sh = desde(pelvis, side, up, fwd, M.hombro, s);
     const e2 = ik2(S2, h2, M.brazo, M.antebrazo, lado(ex.elbow, s));
@@ -109,7 +117,7 @@ function resolverPerfil(ex, t) {
     // aproximados (el cuerpo 3D da los definitivos)
     const [el] = ik3(sh, wr, M.brazo, M.antebrazo, pe);
     const [kn] = ik3(hip, an, M.muslo, M.pierna, pk);
-    J[k] = { sh, el, wr, hip, kn, an, toe, pe, pk, agarre: lado(ex.agarre, s) ?? "libre" };
+    J[k] = { sh, el, wr, hip, kn, an, toe, pe, pk, agarre: lado(ex.agarre, s) ?? "libre", puntera: !!lado(ex.puntera, s), conTronco: !!(ha.torso && hb.torso) };
   }
   return J;
 }
@@ -177,7 +185,7 @@ export function fase(ex, ms) {
 // asiento: ySup = altura (de perfil) de la superficie donde apoya el culo
 function asiento(E, x1, x2, ySup, ancho = 40) { E.caja("asiento", P([x1, ySup + 4.5]), P([x2, ySup + 4.5]), 9, ancho, "cojin"); }
 // respaldo detrás de la espalda (sep = distancia del eje del cuerpo al centro del cojín)
-function respaldo(E, hip, torso, largo = 54, sep = 14.5, ancho = 36, desde = -4) {
+function respaldo(E, hip, torso, largo = 54, sep = 12.3, ancho = 36, desde = -4) {
   const u = d2(torso), back = [u[1], -u[0]];
   const a = add2(add2(hip, back, sep), u, desde), b = add2(a, u, largo);
   E.caja("respaldo", P(a), P(b), 10, ancho, "cojin");
@@ -203,24 +211,28 @@ const barraManos = (E, J, key = "barra", mitad = 64, r = 19.5) => barra(E, key, 
 // asa (empuñadura) en la mano
 const asa = (E, J, s, key = "asa", largo = 12, r = 1.6) => E.tubo(key + s, add(J[s].ag, J[s].agEje, -largo / 2), add(J[s].ag, J[s].agEje, largo / 2), r, "agarre");
 const F = SUELO;   // tobillo con el pie apoyado
+// brazos cruzados sobre el pecho: cada muñeca pasa al otro lado, una por delante de la otra
+const CRUZADOS = { x: { L: -4, R: -4 }, mano: { L: { torso: [0.82, 16.8] }, R: { torso: [0.7, 20.3] } } };
 
 // ===================================================================================
 //  EJERCICIOS (posturas para el cuerpo 3D; de perfil: x hacia delante, y hacia abajo, suelo en y = 151)
 //  musculos: { p: [principales], s: [secundarios] } con: cuadriceps, isquios, gluteos, gluteoMedio,
 //  aductores, gemelos, pecho, hombros, triceps, biceps, antebrazos, dorsales, espaldaMedia, lumbares,
 //  trapecio, abdomen.   agarre: "supino" | "prono" | "neutro" | "libre" | [fuera, arriba, delante]
+//  piezas: lo mismo, pero afinando qué parte de cada grupo trabaja más (solo para pintar el muñeco): "pecho-alto",
+//  "hombro-lado", "recto-abdominal"… (los nombres están en modelos/cuerpo-5.json)
 //  equipo(J, t, E): dibuja la máquina (J = articulaciones reales del cuerpo: J.L.ag = punto de agarre)
 // ===================================================================================
 export const EJERCICIOS3D = {
   // ------------------------------- PIERNAS -------------------------------
   "press-piernas": {
-    elbow: -1, knee: -1, kneeOut: 0.18, camara: 110, elev: 0.3, agarre: "neutro", handX: 23,
+    elbow: 1, knee: -1, kneeOut: 0.18, camara: 125, elev: 0.28, agarre: "neutro", handX: 23,
     musculos: { p: ["cuadriceps", "gluteos"], s: ["isquios", "aductores"] },
     A: { hip: [82, 118], torso: -145, hand: [88, 113], foot: [110.8, 94.3], toe: -135 },
     B: { hip: [82, 118], torso: -145, hand: [88, 113], foot: [132.2, 72.9], toe: -135 },
     equipo(J, t, E) {
       const u = [0, 0.707, 0.707], v = [0, -0.707, 0.707];
-      E.caja("respaldo", P([74, 130.5]), P([27, 97.5]), 10, 40, "cojin");
+      E.caja("respaldo", P([75.5, 128.4]), P([28.5, 95.4]), 10, 40, "cojin");
       E.caja("asiento", P([75, 129]), P([97, 126]), 9, 40, "cojin");
       for (const s of [-1, 1]) {
         E.tubo("riel" + s, P([100, 140], s * 30), P([178, 62], s * 30), 2.6, "marco");
@@ -231,7 +243,7 @@ export const EJERCICIOS3D = {
       E.tubo("asiP", P([86, 131]), P([86, 150]), 2.5, "marco");
       for (const s of ["L", "R"]) asa(E, J, s, "asa", 12, 1.6);
       const pie = mix(J.L.an, J.R.an, 0.5), punta = mix(J.L.toe, J.R.toe, 0.5);
-      const c = add(add(mix(pie, punta, 0.35), u, 10.5), v, 0);
+      const c = add(mix(pie, punta, 0.35), u, 7.2);
       E.cajaEjes("plataforma", c, [64, 44, 4], [[1, 0, 0], v, u], "marco2");
       for (const s of [-1, 1]) E.disco("peso" + s, add(add(c, u, 16), [s * 41, 0, 0]), [1, 0, 0], 20, 5, "disco");
       E.tubo("eje", add(add(c, u, 16), [-47, 0, 0]), add(add(c, u, 16), [47, 0, 0]), 1.8, "cromo");
@@ -239,7 +251,7 @@ export const EJERCICIOS3D = {
   },
 
   sentadilla: {
-    elbow: 1, knee: -1, kneeOut: 0.35, footX: 13, exc: true, camara: 36, poloCodo: [-1, -0.7], elbowOut: 0.15, agarre: "prono", handX: 27,
+    elbow: 1, knee: -1, kneeOut: 0.35, footX: 13, exc: true, camara: 38, elev: 0.14, poloCodo: [-1, -0.7], elbowOut: 0.15, agarre: "prono", handX: 27,
     musculos: { p: ["cuadriceps", "gluteos"], s: ["isquios", "lumbares"] },
     A: { hip: [100, 72], torso: -88, hand: { torso: [0.98, -7.5] }, foot: [104, F], toe: 0 },
     B: { hip: [80, 104], torso: -52, hand: { torso: [0.98, -7.5] }, foot: [104, F], toe: 0 },
@@ -247,110 +259,112 @@ export const EJERCICIOS3D = {
   },
 
   "extension-cuadriceps": {
-    elbow: -1, knee: -1, footArc: [115.2, 106], camara: 58, agarre: "neutro", handX: 24,
+    elbow: 1, knee: -1, footArc: [115.2, 106], camara: 56, elev: 0.28, agarre: "neutro", handX: 24,
     musculos: { p: ["cuadriceps"], s: [] },
     A: { hip: [80, 106], torso: -98, hand: [90, 105], foot: [116, 142.4], toe: 0 },
     B: { hip: [80, 106], torso: -98, hand: [90, 105], foot: [151.2, 100.5], toe: -95 },
     equipo(J, t, E) {
-      asiento(E, 60, 110, 115);
+      asiento(E, 60, 108, 112.3);
       respaldo(E, [80, 106], -98, 50);
       E.tubo("poste", P([92, 124]), P([92, 151]), 3, "marco");
       E.tubo("base", P([36, 150]), P([128, 150]), 2.5, "marco");
       for (const s of ["L", "R"]) asa(E, J, s, "asa", 11, 1.6);
       pilaPesas(E, 14, 84, t);
       const an = mix(J.L.an, J.R.an, 0.5), kn = mix(J.L.kn, J.R.kn, 0.5);
-      const d = norm(sub(an, kn)), n = norm(cross([1, 0, 0], d));
-      const rod = add(add(an, d, -3.5), n, 7.6);
+      const d = norm(sub(an, kn)), n = norm(cross(d, [1, 0, 0]));   // el rodillo empuja por delante de la espinilla
+      const rod = add(add(an, d, -5), n, 8.8);
       E.cilindroX("rodillo", rod, 5.5, 34, "cojin");
       for (const s of [-1, 1]) E.tubo("palanca" + s, add(kn, [s * 24, 0, 0]), add(rod, [s * 18, 0, 0]), 2.2, "marco");
-      E.cilindroX("eje", add(kn, [0, 0, 0]), 2.5, 52, "marco2");
+      for (const s of [-1, 1]) E.cilindroX("eje" + s, add(kn, [s * 25, 0, 0]), 3.4, 9, "marco2");
     },
   },
 
   "curl-femoral": {
-    elbow: -1, knee: -1, footArc: [113, 103], camara: 58, agarre: "neutro", handX: 24,
+    elbow: 1, knee: -1, footArc: [113, 103], camara: 52, elev: -0.03, agarre: "neutro", handX: 24,
     musculos: { p: ["isquios"], s: ["gemelos"] },
+    piezas: { p: ["isquios"], s: ["gemelo-externo", "gemelo-interno"] },
     A: { hip: [78, 103], torso: -104, hand: [88, 103], foot: [149.4, 99.5], toe: -95 },
     B: { hip: [78, 103], torso: -104, hand: [88, 103], foot: [103.5, 137.5], toe: 15 },
     equipo(J, t, E) {
-      asiento(E, 58, 108, 112);
+      asiento(E, 58, 104, 109.4);
       respaldo(E, [78, 103], -104, 50);
-      E.tubo("poste", P([90, 121]), P([90, 151]), 3, "marco");
+      E.tubo("poste", P([76, 121]), P([76, 151]), 3, "marco");
       E.tubo("base", P([36, 150]), P([128, 150]), 2.5, "marco");
       for (const s of ["L", "R"]) asa(E, J, s, "asa", 11, 1.6);
-      E.cilindroX("rodillo-muslo", P([104, 91]), 5, 34, "cojin");
+      E.cilindroX("rodillo-muslo", P([102, 87.6]), 5, 34, "cojin");
       pilaPesas(E, 14, 84, t);
       const an = mix(J.L.an, J.R.an, 0.5), kn = mix(J.L.kn, J.R.kn, 0.5);
-      const d = norm(sub(an, kn)), n = norm(cross(d, [1, 0, 0]));
-      const rod = add(add(an, d, -4.5), n, 7.4);
+      const d = norm(sub(an, kn)), n = norm(cross([1, 0, 0], d));   // y aquí, por detrás del tobillo
+      const rod = add(add(an, d, -4), n, 9);
       E.cilindroX("rodillo", rod, 5.5, 34, "cojin");
       for (const s of [-1, 1]) E.tubo("palanca" + s, add(kn, [s * 24, 0, 0]), add(rod, [s * 18, 0, 0]), 2.2, "marco");
     },
   },
 
   zancadas: {
-    elbow: 1, knee: -1, exc: true, handX: 23, footX: 11, camara: 78, agarre: "neutro",
+    elbow: 1, knee: -1, exc: true, handX: 24, footX: 11, puntera: { L: false, R: true }, camara: 66, elev: 0.14, agarre: "neutro",
     musculos: { p: ["cuadriceps", "gluteos"], s: ["isquios"] },
-    A: { hip: [92, 79], torso: -90, hand: { torso: [-0.1, 1.5] }, foot: { L: [124, F], R: [52, 138] }, toe: { L: 0, R: 30 } },
-    B: { hip: [89, 108], torso: -87, hand: { torso: [-0.1, 1.5] }, foot: { L: [124, F], R: [52, 138] }, toe: { L: 0, R: 30 } },
+    A: { hip: [92, 79], torso: -90, hand: { torso: [-0.1, 1.5] }, foot: { L: [124, F], R: [52, 137.4] }, toe: { L: 0, R: 30 } },
+    B: { hip: [89, 108], torso: -87, hand: { torso: [-0.1, 1.5] }, foot: { L: [124, F], R: [52, 137.4] }, toe: { L: 0, R: 30 } },
     equipo(J, t, E) { for (const s of ["L", "R"]) enMano(E, J, s, 17, 6); },
   },
 
   "hip-thrust": {
-    elbow: -1, knee: -1, kneeOut: 0.2, footX: 14, handX: 26, camara: 44, agarre: "prono",
+    elbow: 1, knee: -1, kneeOut: 0.2, footX: 14, handX: 26, camara: 98, elev: -0.02, agarre: "prono",
     musculos: { p: ["gluteos"], s: ["isquios", "cuadriceps"] },
     A: { hip: [72, 125], torso: -140, hand: { torso: [0.08, 12] }, foot: [112, F], toe: 0 },
     B: { hip: [80, 100], torso: 180, hand: { torso: [0.08, 12] }, foot: [112, F], toe: 0 },
     equipo(J, t, E) {
       E.cajaEjes("banco", P([30, 129.5]), [90, 43, 24], null, "cojin");
       for (const s of [-1, 1]) E.tubo("pata" + s, P([30, 150], s * 38), P([30, 109], s * 38), 2.2, "marco");
-      barraManos(E, J);
+      barraManos(E, J, "barra", 64, 14);
     },
   },
 
   gemelos: {
-    elbow: 1, knee: -1, handX: 22, camara: 64, agarre: "neutro",
+    elbow: 1, knee: -1, handX: 22.5, puntera: true, camara: 148, elev: 0.12, agarre: "neutro",
     musculos: { p: ["gemelos"], s: [] },
     A: { hip: [97, 69], torso: -90, hand: { torso: [-0.1, 1.5] }, foot: [97.9, 140], toe: -20 },
     B: { hip: [103, 57.5], torso: -90, hand: { torso: [-0.1, 1.5] }, foot: [104.4, 128.8], toe: 45 },
     equipo(J, t, E) {
-      E.cajaEjes("escalon", P([123, 146]), [60, 10, 34], null, "marco2");
+      E.cajaEjes("escalon", P([123, 146.45]), [60, 9.1, 34], null, "marco2");
       for (const s of ["L", "R"]) enMano(E, J, s, 17, 6);
     },
   },
 
   "peso-muerto-rumano": {
-    elbow: 1, knee: -1, handX: 22, exc: true, camara: 40, agarre: "prono",
+    elbow: 1, knee: -1, handX: 26.5, exc: true, camara: 142, elev: 0.16, agarre: "prono",
     musculos: { p: ["isquios", "gluteos"], s: ["lumbares"] },
-    A: { hip: [99, 72], torso: -90, hand: [101, 77], foot: [102, F], toe: 0 },
-    B: { hip: [80, 77], torso: -18, hand: [105, 110], foot: [102, F], toe: 0 },
+    A: { hip: [99, 72], torso: -90, hand: [108, 76], foot: [102, F], toe: 0 },
+    B: { hip: [80, 77], torso: -18, hand: [115, 110], foot: [102, F], toe: 0 },
     equipo(J, t, E) { barraManos(E, J); },
   },
 
   abduccion: {
-    modo: "3d", camara: 26, agarre: "neutro",
+    modo: "3d", camara: 236, elev: 0.14, agarre: "neutro",
     musculos: { p: ["gluteoMedio"], s: ["gluteos"] },
-    A: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [26, 50, 6], elbow: [27, 70, -6], foot: [11, 12, 38], knee: [11, 49, 33], toeDir: [0.05, 0, 1] },
-    B: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [26, 50, 6], elbow: [27, 70, -6], foot: [28, 12, 34], knee: [30, 49, 28], toeDir: [0.35, 0, 1] },
+    A: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [30, 50, -3], elbow: [33, 70, -9], foot: [11, 12, 38], knee: [11, 49, 33], toeDir: [0.05, 0, 1] },
+    B: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [30, 50, -3], elbow: [33, 70, -9], foot: [28, 12, 34], knee: [30, 49, 28], toeDir: [0.35, 0, 1] },
     equipo(J, t, E) { maquinaAbAd(J, t, E, 1); },
   },
 
   aduccion: {
-    modo: "3d", camara: 26, agarre: "neutro",
+    modo: "3d", camara: 12, elev: 0.26, agarre: "neutro",
     musculos: { p: ["aductores"], s: [] },
-    A: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [26, 50, 6], elbow: [27, 70, -6], foot: [28, 12, 34], knee: [30, 49, 28], toeDir: [0.35, 0, 1] },
-    B: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [26, 50, 6], elbow: [27, 70, -6], foot: [11, 12, 38], knee: [11, 49, 33], toeDir: [0.05, 0, 1] },
+    A: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [30, 50, -3], elbow: [33, 70, -9], foot: [28, 12, 34], knee: [30, 49, 28], toeDir: [0.35, 0, 1] },
+    B: { pelvis: [0, 50, -2], up: [0, 1, -0.06], hand: [30, 50, -3], elbow: [33, 70, -9], foot: [11, 12, 38], knee: [11, 49, 33], toeDir: [0.05, 0, 1] },
     equipo(J, t, E) { maquinaAbAd(J, t, E, -1); },
   },
 
   // ------------------------------- PECHO -------------------------------
   "press-banca": {
-    elbow: 1, knee: -1, exc: true, handX: 30, elbowOut: 0.9, kneeOut: 0.25, footX: 22, camara: 30, elev: 0.42, agarre: "prono",
+    elbow: 1, knee: -1, exc: true, handX: 30, elbowOut: 0.9, kneeOut: 0.25, footX: 22, camara: 146, elev: 0.36, agarre: "prono",
     musculos: { p: ["pecho"], s: ["triceps", "hombros"] },
+    piezas: { p: ["pecho"], s: ["triceps", "hombro-delante"] },
     A: { hip: [70, 101], torso: 180, hand: [32, 56], foot: [108, F], toe: 0 },
     B: { hip: [70, 101], torso: 180, hand: [38, 85], foot: [108, F], toe: 0 },
     equipo(J, t, E) {
-      E.caja("banco", P([-2, 115.5]), P([88, 115.5]), 9, 30, "cojin");
+      E.caja("banco", P([-2, 113.6]), P([88, 113.6]), 9, 30, "cojin");
       for (const x of [8, 78]) E.tubo("pata" + x, P([x, 120]), P([x, 151]), 2.6, "marco");
       for (const s of [-1, 1]) {
         E.tubo("rack" + s, P([22, 151], s * 52), P([22, 40], s * 52), 2.4, "marco");
@@ -361,12 +375,13 @@ export const EJERCICIOS3D = {
   },
 
   "press-pecho": {
-    elbow: 1, knee: -1, handX: 22, elbowOut: 0.5, camara: 62, agarre: "neutro",
+    elbow: 1, knee: -1, handX: 22, elbowOut: 0.5, camara: 32, elev: 0.14, agarre: "neutro",
     musculos: { p: ["pecho"], s: ["triceps", "hombros"] },
+    piezas: { p: ["pecho"], s: ["triceps", "hombro-delante"] },
     A: { hip: [70, 106], torso: -95, hand: [84, 68], foot: [108, F], toe: 0 },
     B: { hip: [70, 106], torso: -95, hand: [111, 66], foot: [108, F], toe: 0 },
     equipo(J, t, E) {
-      asiento(E, 54, 94, 115);
+      asiento(E, 54, 94, 112.4);
       respaldo(E, [70, 106], -95, 56);
       E.tubo("poste", P([74, 124]), P([74, 151]), 3, "marco");
       E.tubo("columna", P([44, 151]), P([44, 14]), 3.2, "marco");
@@ -382,12 +397,13 @@ export const EJERCICIOS3D = {
   },
 
   "press-inclinado": {
-    elbow: 1, knee: -1, exc: true, elbowOut: 0.8, footX: 20, camara: 44, elev: 0.3, agarre: "prono",
+    elbow: 1, knee: -1, exc: true, elbowOut: 0.8, footX: 20, camara: 26, elev: 0.6, agarre: "prono",
     musculos: { p: ["pecho"], s: ["hombros", "triceps"] },
+    piezas: { p: ["pecho-alto"], s: ["pecho-bajo", "hombro-delante", "triceps"] },
     A: { hip: [70, 104], torso: -145, hand: [38, 37], handX: 15, foot: [106, F], toe: 0 },
     B: { hip: [70, 104], torso: -145, hand: [44, 66], handX: 30, foot: [106, F], toe: 0 },
     equipo(J, t, E) {
-      E.caja("respaldo", P([62, 116]), P([19, 86]), 9, 30, "cojin");
+      E.caja("respaldo", P([63.5, 113.9]), P([20.5, 83.9]), 9, 30, "cojin");
       E.caja("asiento", P([62, 117]), P([92, 117]), 9, 30, "cojin");
       E.tubo("poste", P([76, 122]), P([76, 151]), 3, "marco");
       E.tubo("apoyo", P([38, 100]), P([48, 151]), 2.6, "marco");
@@ -397,13 +413,14 @@ export const EJERCICIOS3D = {
   },
 
   aperturas: {
-    modo: "3d", camara: 30, agarre: "libre", cierre: 0.45,
+    modo: "3d", camara: 20, elev: 0.14, agarre: "libre", cierre: 0.45,
     musculos: { p: ["pecho"], s: ["hombros"] },
-    A: { pelvis: [0, 50, -2], up: [0, 1, -0.04], hand: [37, 108, -3], elbow: [36, 86, -5], foot: [12, 12, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
-    B: { pelvis: [0, 50, -2], up: [0, 1, -0.04], hand: [12, 108, 20], elbow: [13, 86, 18], foot: [12, 12, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
+    piezas: { p: ["pecho"], s: ["hombro-delante"] },
+    A: { pelvis: [0, 50, -2], up: [0, 1, -0.04], hand: [37, 108, -3], elbow: [36, 86, -5], foot: [12, 8.2, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
+    B: { pelvis: [0, 50, -2], up: [0, 1, -0.04], hand: [12, 108, 20], elbow: [13, 86, 18], foot: [12, 8.2, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
     equipo(J, t, E) {
-      E.cajaEjes("asiento", [0, 36, 10], [40, 9, 44], null, "cojin");
-      E.cajaEjes("respaldo", [0, 78, -17], [34, 66, 10], null, "cojin");
+      E.cajaEjes("asiento", [0, 36.9, 10], [40, 9, 44], null, "cojin");
+      E.cajaEjes("respaldo", [0, 78, -15.7], [34, 66, 10], null, "cojin");
       E.tubo("poste", [0, 32, 10], [0, 0, 10], 3, "marco");
       E.tubo("columna", [0, 0, -30], [0, 150, -30], 3.4, "marco");
       E.tubo("base", [-40, 1, 0], [40, 1, 0], 2.5, "marco");
@@ -420,16 +437,18 @@ export const EJERCICIOS3D = {
   },
 
   flexiones: {
-    elbow: -1, knee: 1, exc: true, handX: 25, elbowOut: 0.7, footX: 9, camara: 74, manoPlana: true, agarre: "libre", cierre: 0.1,
+    elbow: -1, knee: -1, exc: true, handX: 28, elbowOut: 0.7, footX: 9, puntera: true, manoSube: 0.05, camara: 42, elev: 0.1, manoPlana: true, suelo: 0, agarre: "libre", cierre: -0.18,
     musculos: { p: ["pecho"], s: ["triceps", "hombros", "abdomen"] },
-    A: { hip: [63.2, 114.3], torso: -18.4, hand: [100, 147.2], foot: [-5, 139], toe: 75 },
-    B: { hip: [66, 133], torso: -4, hand: [100, 147.2], foot: [-5, 139], toe: 75 },
+    piezas: { p: ["pecho"], s: ["triceps", "hombro-delante", "abdomen"] },
+    A: { hip: [63, 113.5], torso: -17.2, hand: [100, 146.4], foot: [-5.6, 134.7], toe: 75 },
+    B: { hip: [66.1, 132.4], torso: -3.6, hand: [100, 146.4], foot: [-5.6, 134.7], toe: 75 },
     equipo(J, t, E) { E.caja("esterilla", P([-30, 150.4]), P([128, 150.4]), 1.2, 62, "suelo"); },
   },
 
   "fondos-asistidos": {
-    elbow: 1, knee: -1, exc: true, handX: 24, elbowOut: 0.15, camara: 62, agarre: "neutro",
+    elbow: 1, knee: -1, exc: true, handX: 24, elbowOut: 0.15, camara: 40, elev: 0.14, agarre: "neutro",
     musculos: { p: ["pecho", "triceps"], s: ["hombros"] },
+    piezas: { p: ["pecho-bajo", "triceps"], s: ["pecho-alto", "hombro-delante"] },
     A: { hip: [96, 79], torso: -92, hand: [99, 86], foot: [60, 114], toe: 180 },
     B: { hip: [92, 101], torso: -95, hand: [99, 86], foot: [56, 136], toe: 180 },
     equipo(J, t, E) {
@@ -448,7 +467,7 @@ export const EJERCICIOS3D = {
 
   // ------------------------------- ESPALDA -------------------------------
   "dominadas-asistidas": {
-    elbow: 1, knee: 1, handX: 30, elbowOut: 0.6, camara: 58, agarre: "prono", clavicula: 26,
+    elbow: 1, knee: -1, handX: 30, elbowOut: 0.6, camara: 152, elev: 0.1, agarre: "prono", clavicula: 26,
     musculos: { p: ["dorsales"], s: ["biceps", "espaldaMedia"] },
     A: { hip: [97, 88], torso: -97, hand: [111, 5.5], foot: [62, 122], toe: 180 },
     B: { hip: [94, 56], torso: -100, hand: [111, 5.5], foot: [59, 90], toe: 180 },
@@ -466,15 +485,15 @@ export const EJERCICIOS3D = {
   },
 
   "jalon-pecho": {
-    elbow: 1, knee: -1, handX: 33, elbowOut: 0.9, camara: 60, agarre: "prono", clavicula: 22,
+    elbow: 1, knee: -1, handX: 33, elbowOut: 0.9, camara: 150, elev: 0.14, agarre: "prono", clavicula: 22,
     musculos: { p: ["dorsales"], s: ["biceps", "espaldaMedia"] },
     A: { hip: [78, 106], torso: -100, hand: [89, 26], foot: [114, F], toe: 0 },
     B: { hip: [78, 106], torso: -100, hand: [88, 62], foot: [114, F], toe: 0 },
     equipo(J, t, E) {
-      asiento(E, 60, 100, 115);
+      asiento(E, 60, 100, 112.4);
       E.tubo("poste", P([80, 124]), P([80, 151]), 3, "marco");
-      E.cilindroX("rodillo", P([110, 91]), 5.2, 36, "cojin");
-      E.tubo("soporteR", P([110, 91]), P([132, 91]), 2.4, "marco");
+      E.cilindroX("rodillo", P([106, 92.8]), 5.2, 36, "cojin");
+      E.tubo("soporteR", P([106, 92.8]), P([132, 92.8]), 2.4, "marco");
       E.tubo("columna", P([132, 151]), P([132, -4]), 3.4, "marco");
       E.tubo("viga", P([132, -2]), P([100, -2]), 3, "marco");
       const c = mix(J.L.ag, J.R.ag, 0.5);
@@ -485,35 +504,40 @@ export const EJERCICIOS3D = {
   },
 
   "remo-sentado": {
-    elbow: 1, knee: -1, handX: 7, elbowOut: 0.35, footX: 12, camara: 62, agarre: "neutro",
+    elbow: 1, knee: -1, handX: 17, elbowOut: 0.25, footX: 11, camara: 142, elev: 0.16, agarre: "neutro",
     musculos: { p: ["espaldaMedia", "dorsales"], s: ["biceps"] },
-    A: { hip: [66, 110], torso: -80, hand: [112, 92], foot: [128, 114], toe: -82 },
-    B: { hip: [66, 110], torso: -97, hand: [86, 95], foot: [128, 114], toe: -82 },
+    A: { hip: [61, 110], torso: -78, hand: [112, 85], foot: [128, 114], toe: -82 },
+    B: { hip: [61, 110], torso: -97, hand: [77, 92], foot: [128, 114], toe: -82 },
     equipo(J, t, E) {
-      E.caja("banco", P([26, 123]), P([116, 123]), 8, 30, "cojin");
-      for (const x of [36, 106]) E.tubo("pata" + x, P([x, 127]), P([x, 151]), 2.4, "marco");
+      E.caja("banco", P([26, 119.4]), P([112, 119.4]), 8, 30, "cojin");
+      for (const x of [36, 106]) E.tubo("pata" + x, P([x, 123]), P([x, 151]), 2.4, "marco");
       E.cajaEjes("reposapies", P([138.5, 114]), [36, 34, 4], [[1, 0, 0], [0, 1, 0]], "marco2");
       E.tubo("columna", P([160, 151]), P([160, 28]), 3.4, "marco");
       const c = mix(J.L.ag, J.R.ag, 0.5);
-      E.cajaEjes("agarre", c, [15, 3.5, 3.5], null, "agarre");
-      E.cable("cable", c, P([152, 95]));
+      for (const s of ["L", "R"]) {
+        asa(E, J, s, "asa", 11, 1.6);
+        E.tubo("brazo" + s, J[s].ag, add(c, [0, 0, 9]), 1.3, "cromo");
+      }
+      E.cable("cable", add(c, [0, 0, 9]), P([152, 88]));
       E.pila("pila", P([172, 151]), 20, 13, 74, 8, 14 * t);
     },
   },
 
   "remo-barra": {
-    elbow: 1, knee: -1, handX: 24, elbowOut: 0.35, footX: 12, camara: 40, agarre: "prono",
+    elbow: 1, knee: -1, handX: 27, elbowOut: 0.35, footX: 12, camara: 140, elev: 0.26, agarre: "prono",
     musculos: { p: ["dorsales", "espaldaMedia"], s: ["biceps", "lumbares"] },
     A: { hip: [84, 80], torso: -25, hand: [121, 112], foot: [100, F], toe: 0 },
     B: { hip: [84, 80], torso: -25, hand: [108, 84], foot: [100, F], toe: 0 },
+    M: { hand: [119, 98] },
     equipo(J, t, E) { barraManos(E, J); },
   },
 
   "peso-muerto": {
-    elbow: 1, knee: -1, handX: 22, kneeOut: 0.12, footX: 11, camara: 40, agarre: "prono",
+    elbow: 1, knee: -1, handX: 26, kneeOut: 0.12, footX: 11, camara: 146, elev: 0.14, agarre: "prono",
     musculos: { p: ["gluteos", "isquios", "lumbares"], s: ["cuadriceps", "trapecio"] },
-    A: { hip: [84, 102], torso: -32, hand: [106, 126], foot: [104, F], toe: 0 },
-    B: { hip: [99, 72], torso: -90, hand: [101, 77], foot: [104, F], toe: 0 },
+    A: { hip: [84, 102], torso: -32, hand: [115, 126], foot: [104, F], toe: 0 },
+    B: { hip: [99, 72], torso: -90, hand: [108, 76], foot: [104, F], toe: 0 },
+    M: { hip: [81, 84], torso: -40, hand: [115, 104] },
     equipo(J, t, E) {
       const c = mix(J.L.ag, J.R.ag, 0.5);
       barra(E, "barra", [c[0], Math.max(c[1], 19.6), c[2]]);
@@ -521,14 +545,14 @@ export const EJERCICIOS3D = {
   },
 
   "extension-espalda": {
-    elbow: -1, knee: 1, footX: 9, camara: 68, handX: 6, agarre: "libre", cierre: 0.5,
+    elbow: -1, knee: -1, footX: 9, camara: 118, elev: 0.42, handX: CRUZADOS.x, agarre: "libre", cierre: 0.12, manoPecho: true, poloCodo: [-1, 0.25], elbowOut: 0.6,
     musculos: { p: ["lumbares"], s: ["gluteos", "isquios"] },
-    A: { hip: [88, 64], torso: 50, hand: { torso: [0.75, 8] }, foot: [38, 114], toe: -135 },
-    B: { hip: [88, 64], torso: -40, hand: { torso: [0.75, 8] }, foot: [38, 114], toe: -135 },
+    A: { hip: [88, 64], torso: 34, curva: 26, hand: CRUZADOS.mano, foot: [38, 114], toe: 45 },
+    B: { hip: [88, 64], torso: -42, curva: -4, hand: CRUZADOS.mano, foot: [38, 114], toe: 45 },
     equipo(J, t, E) {
       E.caja("pad", P([99, 73]), P([82, 90]), 11, 34, "cojin");
       E.cilindroX("rodillo", P([36, 103]), 5.5, 30, "cojin");
-      E.caja("pies", P([30, 124]), P([44, 112]), 3, 30, "marco2");
+      E.caja("pies", P([26.5, 115.5]), P([43.5, 132.5]), 3, 34, "marco2");
       E.tubo("barra1", P([34, 106]), P([52, 151]), 2.8, "marco");
       E.tubo("barra2", P([88, 84]), P([74, 151]), 2.8, "marco");
       E.tubo("base", P([28, 150]), P([140, 150]), 2.6, "marco");
@@ -537,13 +561,14 @@ export const EJERCICIOS3D = {
 
   // ------------------------------- HOMBRO -------------------------------
   "press-hombro": {
-    modo: "3d", camara: 24, agarre: "neutro", clavicula: 22,
+    modo: "3d", camara: 24, elev: 0.16, agarre: "neutro", clavicula: 22,
     musculos: { p: ["hombros"], s: ["triceps", "trapecio"] },
-    A: { pelvis: [0, 50, -2], up: [0, 1, -0.05], hand: [34, 96, 6], elbow: [38, 76, 2], foot: [12, 12, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
-    B: { pelvis: [0, 50, -2], up: [0, 1, -0.05], hand: [26, 130, 5], elbow: [33, 110, 3], foot: [12, 12, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
+    piezas: { p: ["hombro-delante", "hombro-lado"], s: ["hombro-detras", "triceps", "trapecio"] },
+    A: { pelvis: [0, 50, -2], up: [0, 1, -0.05], hand: [34, 96, 6], elbow: [38, 76, 2], foot: [12, 8.2, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
+    B: { pelvis: [0, 50, -2], up: [0, 1, -0.05], hand: [26, 130, 5], elbow: [33, 110, 3], foot: [12, 8.2, 36], knee: [11, 50, 32], toeDir: [0.05, 0, 1] },
     equipo(J, t, E) {
-      E.cajaEjes("asiento", [0, 36, 10], [40, 9, 44], null, "cojin");
-      E.cajaEjes("respaldo", [0, 82, -17], [34, 74, 10], null, "cojin");
+      E.cajaEjes("asiento", [0, 36.9, 10], [40, 9, 44], null, "cojin");
+      E.cajaEjes("respaldo", [0, 82, -15.7], [34, 74, 10], null, "cojin");
       E.tubo("poste", [0, 32, 10], [0, 0, 10], 3, "marco");
       E.tubo("base", [-40, 1, 0], [40, 1, 0], 2.5, "marco");
       for (const s of ["L", "R"]) {
@@ -556,8 +581,9 @@ export const EJERCICIOS3D = {
   },
 
   "elevaciones-laterales": {
-    modo: "3d", camara: 20, agarre: [-0.55, -1, 0.1],
+    modo: "3d", camara: 36, elev: 0.14, agarre: [-0.55, -1, 0.1],
     musculos: { p: ["hombros"], s: ["trapecio"] },
+    piezas: { p: ["hombro-lado"], s: ["hombro-delante", "hombro-detras", "trapecio"] },
     A: { pelvis: [0, 79, 0], up: [0, 1, 0.02], hand: [22, 76, 6], elbow: [22, 97, -1], foot: [11, 8.2, 2], knee: [11, 44, 5], toeDir: [0.1, 0, 1] },
     B: { pelvis: [0, 79, 0], up: [0, 1, 0.02], hand: [58, 116, 8], elbow: [38, 119, 3], foot: [11, 8.2, 2], knee: [11, 44, 5], toeDir: [0.1, 0, 1] },
     equipo(J, t, E) { for (const s of ["L", "R"]) enMano(E, J, s, 15, 5.5); },
@@ -565,7 +591,7 @@ export const EJERCICIOS3D = {
 
   // ------------------------------- BRAZOS -------------------------------
   "curl-biceps": {
-    elbow: 1, knee: -1, handArc: [92.5, 54.4], handX: 20.5, elbowOut: 0.08, camara: 50, agarre: "supino",
+    elbow: 1, knee: -1, handArc: [92.5, 54.4], handX: 20.5, elbowOut: 0.08, camara: 36, elev: 0.14, agarre: "supino",
     musculos: { p: ["biceps"], s: ["antebrazos"] },
     A: { hip: [90, 72], torso: -90, hand: [93, 77.5], foot: [92, F], toe: 0 },
     B: { hip: [90, 72], torso: -90, hand: [105.4, 36], foot: [92, F], toe: 0 },
@@ -573,35 +599,37 @@ export const EJERCICIOS3D = {
   },
 
   "curl-martillo": {
-    elbow: 1, knee: -1, handArc: [92.5, 54.4], handX: 20.5, elbowOut: 0.08, camara: 50, agarre: "neutro",
+    elbow: 1, knee: -1, handArc: [92.5, 54.4], handX: 20.5, elbowOut: 0.08, camara: 44, elev: 0.14, agarre: "neutro",
     musculos: { p: ["biceps", "antebrazos"], s: [] },
+    piezas: { p: ["biceps", "braquiorradial"], s: ["antebrazos"] },
     A: { hip: [90, 72], torso: -90, hand: [93, 77.5], foot: [92, F], toe: 0 },
     B: { hip: [90, 72], torso: -90, hand: [105.4, 36], foot: [92, F], toe: 0 },
     equipo(J, t, E) { for (const s of ["L", "R"]) enMano(E, J, s, 16, 6); },
   },
 
   "triceps-polea": {
-    elbow: -1, knee: -1, handArc: [103, 54.8], handX: 9, elbowOut: 0.05, camara: 58, agarre: "prono",
+    elbow: 1, knee: -1, handArc: [110.4, 55.9], handX: 9, elbowOut: 0.05, camara: 140, elev: 0.12, agarre: "prono",
     musculos: { p: ["triceps"], s: [] },
-    A: { hip: [96, 72], torso: -84, hand: [120.2, 40.3], foot: [98, F], toe: 0 },
-    B: { hip: [96, 72], torso: -84, hand: [104.5, 77.2], foot: [98, F], toe: 0 },
+    A: { hip: [94, 72], torso: -76, hand: [129.5, 44], foot: [98, F], toe: 0 },
+    B: { hip: [94, 72], torso: -76, hand: [112.8, 78.2], foot: [98, F], toe: 0 },
     equipo(J, t, E) {
       const c = mix(J.L.ag, J.R.ag, 0.5);
       E.tubo("barra", add(J.L.ag, [-6, 0, 0]), add(J.R.ag, [6, 0, 0]), 1.6, "agarre");
-      E.cable("cable", c, P([130, -8]));
-      E.tubo("columna", P([138, 151]), P([138, -14]), 3.4, "marco");
-      E.tubo("viga", P([138, -12]), P([128, -12]), 3, "marco");
-      E.pila("pila", P([150, 151]), 20, 13, 80, 8, 14 * t);
+      E.cable("cable", c, P([138, -8]));
+      E.tubo("columna", P([148, 151]), P([148, -14]), 3.4, "marco");
+      E.tubo("viga", P([148, -12]), P([136, -12]), 3, "marco");
+      E.pila("pila", P([160, 151]), 20, 13, 80, 8, 14 * t);
     },
   },
 
   "fondos-triceps": {
-    elbow: 1, knee: -1, handX: 22, elbowOut: 0.1, camara: 60, agarre: "neutro",
+    elbow: 1, knee: -1, handX: 22, elbowOut: 0.1, camara: 108, elev: 0.16, agarre: "neutro",
     musculos: { p: ["triceps"], s: ["pecho", "hombros"] },
+    piezas: { p: ["triceps"], s: ["pecho-bajo", "hombro-delante"] },
     A: { hip: [80, 106], torso: -92, hand: [96, 78], foot: [116, F], toe: 0 },
     B: { hip: [80, 106], torso: -92, hand: [88, 109], foot: [116, F], toe: 0 },
     equipo(J, t, E) {
-      asiento(E, 62, 100, 115);
+      asiento(E, 62, 100, 112.3);
       respaldo(E, [80, 106], -92, 54);
       E.tubo("poste", P([82, 124]), P([82, 151]), 3, "marco");
       E.tubo("base", P([18, 150]), P([120, 150]), 2.5, "marco");
@@ -617,24 +645,26 @@ export const EJERCICIOS3D = {
 
   // ------------------------------- CORE -------------------------------
   crunch: {
-    elbow: 1, knee: -1, handX: 9, footX: 11, camara: 70, agarre: "libre", cierre: 0.5,
+    elbow: 1, knee: -1, handX: 15, footX: 11, camara: 70, elev: 0.32, suelo: 0, agarre: "libre", cierre: 0.12, manoCabeza: true, poloCodo: [0.15, 0.3], elbowOut: 1.3,
     musculos: { p: ["abdomen"], s: [] },
-    A: { hip: [86, 140.5], torso: 180, hand: { torso: [0.8, 9] }, foot: [120, F], toe: 0 },
-    B: { hip: [86, 140.5], torso: -150, hand: { torso: [0.8, 9] }, foot: [120, F], toe: 0 },
+    piezas: { p: ["recto-abdominal"], s: ["oblicuo"] },
+    A: { hip: [86, 142.4], torso: 180, hand: { torso: [1.33, 3.2] }, foot: [120, F + 0.7], toe: 0 },
+    B: { hip: [86, 142.4], torso: -174, curva: 40, hand: { torso: [1.33, 3.2] }, foot: [120, F + 0.7], toe: 0 },
     equipo(J, t, E) { E.caja("esterilla", P([14, 150.4]), P([140, 150.4]), 1.2, 62, "suelo"); },
   },
 
   plancha: {
-    elbow: 1, knee: 1, handX: 11, footX: 9, estatico: true, camara: 72, manoPlana: true, agarre: "libre", cierre: 0.15,
+    elbow: 1, knee: -1, handX: 13, footX: 9, puntera: true, manoSube: 0.05, estatico: true, camara: 62, elev: 0.1, manoPlana: true, suelo: 0, agarre: "libre", cierre: -0.18,
     musculos: { p: ["abdomen"], s: ["hombros", "gluteos"] },
-    A: { hip: [61.6, 128.4], torso: -7.8, hand: [123, 146.6], foot: [-9.6, 140.6], toe: 75 },
-    B: { hip: [61.6, 127.6], torso: -8.4, hand: [123, 146.6], foot: [-9.6, 140.6], toe: 75 },
+    A: { hip: [61.6, 126.4], torso: -9.4, hand: [122, 146.2], foot: [-9.7, 134.7], toe: 75 },
+    B: { hip: [61.6, 125.6], torso: -9.9, hand: [122, 146.2], foot: [-9.7, 134.7], toe: 75 },
     equipo(J, t, E) { E.caja("esterilla", P([-36, 150.4]), P([138, 150.4]), 1.2, 62, "suelo"); },
   },
 
   "elevacion-piernas": {
-    elbow: -1, knee: -1, handX: 26, footX: 9, camara: 70, agarre: "prono", clavicula: 28,
+    elbow: -1, knee: -1, handX: 26, footX: 9, camara: 40, elev: 0.18, agarre: "prono", clavicula: 28,
     musculos: { p: ["abdomen"], s: ["cuadriceps"] },
+    piezas: { p: ["abdomen"], s: ["recto-femoral"] },
     A: { hip: [100, 64], torso: -90, hand: [100, -18.6], foot: [101, 134], toe: 55 },
     B: { hip: [104, 60], torso: -100, hand: [100, -18.6], foot: [138, 97], toe: 30 },
     equipo(J, t, E) {
@@ -647,15 +677,15 @@ export const EJERCICIOS3D = {
 
 // máquina de abductores / aductores (dir = 1 almohadillas por fuera, -1 por dentro)
 function maquinaAbAd(J, t, E, dir) {
-  E.cajaEjes("asiento", [0, 36, 10], [42, 9, 44], null, "cojin");
-  E.cajaEjes("respaldo", [0, 76, -17], [38, 60, 10], null, "cojin");
+  E.cajaEjes("asiento", [0, 39.1, 10], [42, 9, 44], null, "cojin");
+  E.cajaEjes("respaldo", [0, 78, -16], [38, 60, 10], null, "cojin");
   E.tubo("poste", [0, 32, 10], [0, 0, 10], 3, "marco");
   E.tubo("base", [-40, 1, 10], [40, 1, 10], 2.5, "marco");
   for (const s of ["L", "R"]) {
     const sg = s === "L" ? -1 : 1, kn = J[s].kn;
     E.cajaEjes("pad" + s, add(kn, [dir * sg * 8.8, 0, -7]), [5, 13, 20], null, "cojin");
     asa(E, J, s, "asa", 10, 1.5);
-    E.cajaEjes("reposa" + s, add(J[s].an, [0, -9.5, 3]), [11, 3, 18], null, "marco2");
+    E.cajaEjes("reposa" + s, add(J[s].an, [0, -7.8, 3]), [11, 3, 20], null, "marco2");
   }
   E.pila("pila", [62, 0, -30], 20, 13, 76, 8, 14 * t);
 }

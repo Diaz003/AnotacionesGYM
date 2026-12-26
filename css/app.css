@@ -73,7 +73,7 @@ h2, h3, h4 { margin: 0; }
   content: attr(data-kanji); position: absolute; right: -4px; top: -14px; z-index: -1;
   font: 900 96px/1 var(--kanji); color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16); pointer-events: none;
 }
-.cab .cab-img { position: absolute; right: 96px; bottom: -14px; height: 112px; z-index: -1; opacity: 0.9; filter: drop-shadow(0 0 14px var(--neon-medio)); pointer-events: none; }
+.cab .cab-img { position: absolute; right: 106px; bottom: -12px; height: 108px; z-index: -1; opacity: 0.9; filter: drop-shadow(0 0 14px var(--neon-medio)); pointer-events: none; }
 .cab .cab-img img { height: 100%; width: auto; }
 .cab .lado .icono { background: #000; }
 .vacio .btn { display: flex; width: fit-content; margin-top: 12px; }
@@ -148,6 +148,7 @@ button.tarjeta { display: flex; width: 100%; text-align: left; border: 0; color:
 .seg button { flex: 1; min-height: 38px; border: 0; border-radius: 1px; background: transparent; color: var(--tinta2); font-weight: 600; font-size: 14.5px; padding: 4px 6px; }
 .seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--tinta); color: #000; }
 .seg.partes { margin-bottom: 12px; }
+.seg + #gym-cont > .navfecha { margin-top: 14px; }
 .seg.partes button[aria-pressed="true"] { background: var(--neon); }
 
 /* ---------------------------------------------------------------- campos */
@@ -252,7 +253,7 @@ dialog.hoja::backdrop { background: rgba(0, 0, 0, 0.72); }
 .heroe-arte .lineas { position: absolute; inset: -30%; background: repeating-conic-gradient(from 3deg at 66% 50%, rgba(255, 255, 255, 0.13) 0 0.55deg, transparent 0.55deg 3.6deg); -webkit-mask: radial-gradient(circle at 66% 50%, transparent 0 14%, #000 46%); mask: radial-gradient(circle at 66% 50%, transparent 0 14%, #000 46%); }
 .heroe-arte .trama { position: absolute; inset: 0; background: radial-gradient(circle, var(--neon) 1.15px, transparent 1.6px) 0 0 / 7px 7px; opacity: 0.5; -webkit-mask: linear-gradient(195deg, #000 0, transparent 46%); mask: linear-gradient(195deg, #000 0, transparent 46%); }
 .heroe-arte .kanji { position: absolute; right: 6px; top: calc(env(safe-area-inset-top) + 8px); writing-mode: vertical-rl; font: 900 112px/1 var(--kanji); color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.24); letter-spacing: -6px; }
-.heroe-arte .fig-heroe { position: absolute; right: -7%; bottom: 0; width: 72%; height: 78%; filter: drop-shadow(0 0 24px var(--neon-medio)); }
+.heroe-arte .fig-heroe { position: absolute; right: 2%; bottom: 0; width: 66%; height: 82%; filter: drop-shadow(0 0 24px var(--neon-medio)); }
 .heroe-arte .fig-heroe img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom; }
 .heroe-arte .fig-heroe > i { -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: right bottom; mask-position: right bottom; }
 .heroe::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #000 0, rgba(0, 0, 0, 0.82) 38%, transparent 72%), linear-gradient(0deg, #000 0, transparent 30%); pointer-events: none; }
@@ -406,12 +407,14 @@ button.consejo { cursor: pointer; }
 .carta.nueva b { color: var(--tinta); font: italic 700 20px/1 var(--cond); }
 .etiqueta-mio { font-size: 11.5px; font-weight: 600; color: #000; background: var(--neon); padding: 1px 6px; }
 
-.visor { position: relative; width: 100%; aspect-ratio: 1; max-height: 52dvh; margin: 0 auto 12px; background: radial-gradient(circle at 50% 68%, var(--neon-suave), transparent 62%), #000; border: 1px solid var(--linea); overflow: hidden; }
+.visor { width: 100%; margin: 0 auto 12px; background: #000; border: 1px solid var(--linea); overflow: hidden; }
+.visor .lienzo { position: relative; width: 100%; aspect-ratio: 1; max-height: 52dvh; background: radial-gradient(circle at 50% 68%, var(--neon-suave), transparent 62%); }
 .visor canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .visor .img-fallback { width: 100%; height: 100%; object-fit: contain; }
-.visor .pista { position: absolute; left: 10px; bottom: 8px; color: var(--tinta3); font-size: 12px; pointer-events: none; }
-.visor .controles { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
-.visor .controles .icono { background: #000; }
+.visor .barra { display: flex; align-items: center; gap: 6px; min-height: 49px; padding: 6px 6px 6px 12px; border-top: 1px solid var(--linea); }
+.visor .pista { flex: 1; color: var(--tinta3); font-size: 12px; }
+.visor .barra .icono { background: #000; }
+.visor.mini { max-width: 34dvh; }
 .cargando { display: flex; align-items: center; justify-content: center; gap: 10px; height: 100%; min-height: 120px; color: var(--tinta3); font-size: 14px; }
 .girando { width: 18px; height: 18px; border: 2.5px solid var(--linea2); border-top-color: var(--neon); border-radius: 50%; animation: gira 0.8s linear infinite; display: inline-block; flex: none; }
 @keyframes gira { to { transform: rotate(360deg); } }
@@ -584,7 +587,7 @@ dialog.escaner::backdrop { background: #000; }
 .mapa { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-height: 260px; }
 .mapa figure { margin: 0; text-align: center; }
 .mapa img { width: 100%; height: auto; }
-.mapa figcaption { color: var(--tinta3); font-size: 12.5px; margin-top: -4px; }
+.mapa figcaption { color: var(--tinta3); font-size: 12.5px; margin-top: 2px; }
 .mapa .cargando { grid-column: 1 / -1; }
 .leyenda-rangos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; margin: 12px 0 4px; }
 .leyenda-rangos span { display: flex; align-items: center; gap: 4px; }

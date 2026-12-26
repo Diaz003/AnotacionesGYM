@@ -1,6 +1,6 @@
 {
   "name": "anotacionesgym",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "Solo hace falta para volver a generar los paquetes (muñeco 3D y lector de códigos). La app en sí no necesita instalar nada.",

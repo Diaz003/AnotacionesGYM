@@ -1,14 +1,14 @@
 import sys, asyncio
 from playwright.async_api import async_playwright
-ARGS=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--enable-webgl"]
+from navegador import abrir, BASE
 async def main(ids, ts, out, az=None, size=300, el=None):
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=ARGS)
+        b = await abrir(p)
         pg = await b.new_page(viewport={"width":size*len(ts),"height":size*len(ids)})
         msgs=[]
         pg.on("console", lambda m: msgs.append(m.type+": "+m.text))
         pg.on("pageerror", lambda e: msgs.append("PAGEERROR: "+str(e)))
-        url=f"http://127.0.0.1:8794/dev/visor.html?ej={','.join(ids)}&t={','.join(map(str,ts))}&s={size}"
+        url=f"{BASE}dev/visor.html?ej={','.join(ids)}&t={','.join(map(str,ts))}&s={size}"
         if az not in (None,"-"): url+=f"&az={az}"
         if el not in (None,"-"): url+=f"&el={el}"
         await pg.goto(url)

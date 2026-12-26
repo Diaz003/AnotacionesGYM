@@ -75,9 +75,9 @@ export function vistaAjustes(main, sub, nav) {
       <p class="peq suave" style="margin-bottom:0">Se abre como una app, a pantalla completa, y funciona sin internet (menos buscar productos nuevos con el código de barras).</p>
     </div></section>
 
-    <p class="creditos">AnotacionesGYM v4, por Diaz003. Todos los derechos reservados.<br>
+    <p class="creditos">AnotacionesGYM v5, por Diaz003. Todos los derechos reservados.<br>
       Valores de los alimentos: tablas oficiales CIQUAL 2025 (ANSES, Francia; Licence Ouverte) y USDA SR28 (EE. UU.; dominio público). Productos con código de barras: Open Food Facts (ODbL).<br>
-      Cuerpo 3D basado en MakeHuman (CC0), dibujado con three.js (MIT). Lector de códigos: ZXing (Apache 2.0). Letra Barlow (SIL OFL).<br>
+      Muñeco 3D: cuerpo de MakeHuman (CC0) y músculos de BodyParts3D, © The Database Center for Life Science, licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados. Se dibuja con three.js (MIT). Lector de códigos: ZXing (Apache 2.0). Letra Barlow (SIL OFL).<br>
       Las calorías, el 1RM y los rangos son estimaciones: no sustituyen a un profesional.</p>`;
 
   const calc = () => {

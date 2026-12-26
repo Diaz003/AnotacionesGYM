@@ -129,9 +129,9 @@ export function consejos(f = hoy()) {
   const sem = D.semanaDe(f), objS = D.db.objetivos.entrenosSemana || 0;
   const hechos = sem.filter((d) => d <= f && dias.has(d)).length;
   const quedanDias = 7 - ((aDate(f).getDay() + 6) % 7) - (dias.has(f) ? 1 : 0);
-  if (objS && hechos >= objS) out.push({ id: "semana", titulo: "Objetivo de la semana cumplido", texto: `${hechos} entrenos esta semana. Lo que hagas ahora es extra.` });
+  if (objS && hechos >= objS) out.push({ id: "semana", titulo: "Objetivo de la semana cumplido", texto: `${hechos} ${hechos === 1 ? "entreno" : "entrenos"} esta semana. Lo que hagas ahora es extra.` });
   else if (objS && objS - hechos > quedanDias) out.push({ id: "semana", titulo: "Esta semana no llegas al objetivo", texto: `Llevas ${hechos} de ${objS}. No pasa nada: lo importante es no cortar la racha de venir.` });
-  else if (objS && objS - hechos === quedanDias && quedanDias > 0) out.push({ id: "semana", titulo: `Para cumplir te quedan ${objS - hechos} entrenos`, texto: `Y quedan ${quedanDias} días. Hoy es buen día.`, ir: "gym" });
+  else if (objS && objS - hechos === quedanDias && quedanDias > 0) out.push({ id: "semana", titulo: quedanDias === 1 ? "Para cumplir te queda 1 entreno" : `Para cumplir te quedan ${quedanDias} entrenos`, texto: quedanDias === 1 ? "Y solo queda un día. Hoy es buen día." : `Y quedan ${quedanDias} días. Hoy es buen día.`, ir: "gym" });
   // grupos sin tocar esta semana (a partir del jueves)
   if ((aDate(f).getDay() + 6) % 7 >= 3) {
     const tocados = new Set();

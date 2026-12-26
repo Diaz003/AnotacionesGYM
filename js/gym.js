@@ -338,7 +338,7 @@ export function abrirTecnica(id) {
     if (b.hasAttribute("data-editar")) { h.cerrar(); setTimeout(() => editorEjercicio(id), 200); }
     if (b.hasAttribute("data-borrar")) {
       const n = D.fechasDe(id).length;
-      if (await confirmar(`Se borrará <b>${esc(e.nombre)}</b> de tus rutinas.${n ? ` Tus series apuntadas (${n} días) se quedan guardadas.` : ""}`, { ok: "Borrar", peligro: true })) {
+      if (await confirmar(`Se borrará <b>${esc(e.nombre)}</b> de tus rutinas.${n ? ` Tus series apuntadas (${n} ${n === 1 ? "día" : "días"}) se quedan guardadas.` : ""}`, { ok: "Borrar", peligro: true })) {
         D.borrarPropio(id); h.cerrar(); toast("Ejercicio borrado"); nav.refrescar();
       }
     }
@@ -515,7 +515,7 @@ function editorEjercicio(id) {
   const chipsMus = (k) => Object.entries(D.MUSCULOS).map(([m, t]) => `<button type="button" class="chip ${d[k].includes(m) ? (k === "p" ? "on" : "on2") : ""}" data-m="${m}" data-k="${k}" aria-pressed="${d[k].includes(m)}">${t}</button>`).join("");
   const h = hoja({
     titulo: id ? "Editar ejercicio" : "Crear ejercicio", ancho: true,
-    cuerpo: `<div class="visor" id="visor-c" style="max-height:34dvh;max-width:34dvh"></div>
+    cuerpo: `<div class="visor mini" id="visor-c"></div>
       <label class="campo"><span>Nombre</span><input id="c-nombre" maxlength="40" value="${esc(d.nombre)}" placeholder="Ej.: Press militar con barra"></label>
       <div class="dos">
         <label class="campo"><span>Grupo</span><select id="c-grupo">${D.GRUPOS.map((g) => `<option value="${g.id}" ${g.id === d.grupo ? "selected" : ""}>${g.nombre}</option>`).join("")}</select></label>

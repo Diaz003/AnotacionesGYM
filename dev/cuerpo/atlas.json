@@ -1,0 +1,357 @@
+{
+"m_sternocleidomastoid": [
+"FJ1573"
+],
+"m_splenius-capitis": [
+"FJ1545M"
+],
+"m_levator-scapulae": [
+"FJ1532M"
+],
+"m_scalenus-anterior": [
+"FJ1570"
+],
+"m_scalenus-medius": [
+"FJ1571"
+],
+"m_scalenus-posterior": [
+"FJ1572"
+],
+"m_sternohyoid": [
+"FJ1574"
+],
+"m_omohyoid": [
+"FJ1565"
+],
+"m_sternothyroid": [
+"FJ1575"
+],
+"m_descending-part-of-trapezius": [
+"FJ1521M"
+],
+"m_transverse-part-of-trapezius": [
+"FJ1554M"
+],
+"m_ascending-part-of-trapezius": [
+"FJ1520M"
+],
+"m_clavicular-part-of-deltoid": [
+"FJ1468M"
+],
+"m_acromial-part-of-deltoid": [
+"FJ1467M"
+],
+"m_spinal-part-of-deltoid": [
+"FJ1513M"
+],
+"m_supraspinatus": [
+"FJ1506M"
+],
+"m_infraspinatus-muscle": [
+"FJ1500M"
+],
+"m_teres-minor": [
+"FJ1508M"
+],
+"m_teres-major": [
+"FJ1507M"
+],
+"m_subscapularis": [
+"FJ1504M"
+],
+"m_rhomboid-major": [
+"FJ1536M"
+],
+"m_rhomboid-minor": [
+"FJ1537M"
+],
+"m_clavicular-part-of-pectoralis-major": [
+"FJ1447M"
+],
+"m_sternocostal-part-of-pectoralis-major": [
+"FJ1464M"
+],
+"m_abdominal-part-of-pectoralis-major": [
+"FJ1446M"
+],
+"m_pectoralis-minor": [
+"FJ1456M"
+],
+"m_serratus-anterior": [
+"FJ1459M"
+],
+"m_external-oblique": [
+"FJ1452M"
+],
+"m_coracobrachialis": [
+"FJ1488M"
+],
+"m_long-head-of-biceps-brachii": [
+"FJ1478M"
+],
+"m_short-head-of-biceps-brachii": [
+"FJ1512M"
+],
+"m_brachialis": [
+"FJ1486M"
+],
+"m_long-head-of-triceps-brachii": [
+"FJ1479M"
+],
+"m_lateral-head-of-triceps-brachii": [
+"FJ1477M"
+],
+"m_medial-head-of-triceps-brachii": [
+"FJ1480M"
+],
+"m_anconeus": [
+"FJ1485M"
+],
+"m_brachioradialis": [
+"FJ1487M"
+],
+"m_extensor-carpi-radialis-longus": [
+"FJ1490M"
+],
+"m_extensor-carpi-radialis-brevis": [
+"FJ1489M"
+],
+"m_extensor-digitorum": [
+"FJ1492M"
+],
+"m_extensor-digiti-minimi": [
+"FJ1491M"
+],
+"m_extensor-carpi-ulnaris": [
+"FJ1472M",
+"FJ1517M"
+],
+"m_humeral-head-of-flexor-carpi-ulnaris": [
+"FJ1473M"
+],
+"m_ulnar-head-of-flexor-carpi-ulnaris": [
+"FJ1518M"
+],
+"m_flexor-carpi-radialis": [
+"FJ1496M"
+],
+"m_palmaris-longus": [
+"FJ1502M"
+],
+"m_humeral-head-of-pronator-teres": [
+"FJ1474M"
+],
+"m_flexor-digitorum-superficialis": [
+"FJ1475M",
+"FJ1499M"
+],
+"m_abductor-pollicis-longus": [
+"FJ1484M"
+],
+"m_extensor-pollicis-brevis": [
+"FJ1494M"
+],
+"m_gluteus-maximus": [
+"FJ1418M"
+],
+"m_gluteus-medius": [
+"FJ1419M"
+],
+"m_gluteus-minimus": [
+"FJ1420M"
+],
+"m_tensor-fasciae-latae": [
+"FJ1438M"
+],
+"m_rectus-femoris": [
+"FJ1433M"
+],
+"m_vastus-lateralis": [
+"FJ1442M"
+],
+"m_vastus-medialis": [
+"FJ1443M"
+],
+"m_vastus-intermedius": [
+"FJ1441M"
+],
+"m_sartorius": [
+"FJ1434M"
+],
+"m_pectineus": [
+"FJ1427M"
+],
+"m_adductor-longus": [
+"FJ1402M"
+],
+"m_adductor-brevis": [
+"FJ1401M"
+],
+"m_adductor-magnus": [
+"FJ1403M"
+],
+"m_gracilis": [
+"FJ1421M"
+],
+"m_semitendinosus": [
+"FJ1436M"
+],
+"m_semimembranosus": [
+"FJ1435M"
+],
+"m_long-head-of-biceps-femoris": [
+"FJ1395M"
+],
+"m_short-head-of-biceps-femoris": [
+"FJ1444M"
+],
+"m_iliacus": [
+"FJ1422M"
+],
+"m_psoas-major": [
+"FJ1431M"
+],
+"m_iliotibial-tract": [
+"FJ1423M"
+],
+"m_lateral-head-of-gastrocnemius": [
+"FJ1394M"
+],
+"m_medial-head-of-gastrocnemius": [
+"FJ1397M"
+],
+"m_soleus": [
+"FJ1437M"
+],
+"m_tibialis-anterior": [
+"FJ1439M"
+],
+"m_extensor-digitorum-longus": [
+"FJ1406M"
+],
+"m_extensor-hallucis-longus": [
+"FJ1408M"
+],
+"m_fibularis-longus": [
+"FJ1410M"
+],
+"m_fibularis-brevis": [
+"FJ1409M"
+],
+"m_fibularis-tertius": [
+"FJ1411M"
+],
+"m_plantaris": [
+"FJ1429M"
+],
+"m_calcaneal-tendon": [
+"FJ1405M"
+],
+"m_popliteus": [
+"FJ1430M"
+],
+"m_iliocostalis-lumborum": [
+"FJ1527M"
+],
+"m_iliocostalis-thoracis": [
+"FJ1528M"
+],
+"m_longissimus-thoracis": [
+"FJ1535M"
+],
+"m_longissimus-cervicis": [
+"FJ1534M"
+],
+"m_serratus-posterior-inferior": [
+"FJ1541M"
+],
+"h_humerus": [
+"FJ3262"
+],
+"h_radius": [
+"FJ3277"
+],
+"h_ulna": [
+"FJ3286"
+],
+"h_scapula": [
+"FJ3279"
+],
+"h_clavicle": [
+"FJ3237"
+],
+"h_femur": [
+"FJ3259"
+],
+"h_tibia": [
+"FJ3282"
+],
+"h_fibula": [
+"FJ3260"
+],
+"h_patella": [
+"FJ3275"
+],
+"h_hip-bone": [
+"FJ3288"
+],
+"h_calcaneus": [
+"FJ3256"
+],
+"h_talus": [
+"FJ3280"
+],
+"h_third-metacarpal-bone": [
+"FJ3246"
+],
+"h_third-metatarsal-bone": [
+"FJ3247"
+],
+"h_first-metatarsal-bone": [
+"FJ3241"
+],
+"h_fifth-metatarsal-bone": [
+"FJ3253"
+],
+"c_skin": [
+"FJ2810"
+],
+"c_sternum": [
+"FJ3153",
+"FJ3178",
+"FJ3290"
+],
+"c_sacrum": [
+"FJ3393"
+],
+"c_mandible": [
+"FJ3289"
+],
+"c_first-lumbar-vertebra": [
+"FJ3157"
+],
+"c_third-lumbar-vertebra": [
+"FJ3162"
+],
+"c_fifth-lumbar-vertebra": [
+"FJ3168"
+],
+"c_first-thoracic-vertebra": [
+"FJ3158"
+],
+"c_seventh-thoracic-vertebra": [
+"FJ3173"
+],
+"c_twelfth-thoracic-vertebra": [
+"FJ3156"
+],
+"c_atlas": [
+"FJ3176"
+],
+"c_occipital-bone": [
+"FJ3309"
+],
+"c_linea-alba": [
+"FJ1448"
+]
+}
