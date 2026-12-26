@@ -1,5 +1,5 @@
-"""Imágenes del README a partir de las capturas de dev/prueba.py y la animación del muñeco.
-Uso: python dev/docs.py <carpeta de capturas> [solo-capturas | solo-animacion]"""
+"""Imágenes del README: la portada, las capturas de dev/prueba.py y la animación del muñeco.
+Uso: python dev/docs.py <carpeta de capturas> [portada | capturas | animacion]"""
 import asyncio, base64, io, os, sys
 from PIL import Image, ImageDraw
 from playwright.async_api import async_playwright
@@ -10,7 +10,6 @@ CAPTURAS = {
     "hoy": "01-hoy", "descanso": "03-gym-descanso", "tecnica": "06-tecnica", "comida": "09-comida", "anadir": "12-anadir-plato",
     "escaner": "16-escaner-resultado", "ejercicios": "07-ejercicios", "rangos": "18-rangos", "logros": "19-logros", "musica": "05-musica", "cian": "21-hoy-cian",
 }
-PORTADA = ("hoy", "ejercicios", "tecnica", "rangos")
 EJERCICIOS = ("sentadilla", "dominadas-asistidas", "press-banca", "elevaciones-laterales", "curl-biceps", "crunch")
 MARCO = (58, 58, 64)
 
@@ -34,15 +33,21 @@ def guardar(im, nombre, calidad=90):
 
 
 def capturas(carpeta):
-    pant = {k: esquinas(Image.open(os.path.join(carpeta, f"{f}.png")), 54) for k, f in CAPTURAS.items()}
-    for k, im in pant.items():
-        guardar(im, f"{k}.webp")
-    w, h = pant["hoy"].size
-    hueco = 44
-    tira = Image.new("RGBA", (w * len(PORTADA) + hueco * (len(PORTADA) - 1), h), (0, 0, 0, 0))
-    for i, k in enumerate(PORTADA):
-        tira.paste(pant[k], (i * (w + hueco), 0))
-    guardar(tira.resize((2400, round(h * 2400 / tira.width)), Image.LANCZOS), "capturas.webp")
+    for k, f in CAPTURAS.items():
+        guardar(esquinas(Image.open(os.path.join(carpeta, f"{f}.png")), 54), f"{k}.webp")
+
+
+async def portada():
+    async with async_playwright() as p:
+        nav = await abrir(p)
+        for nombre, movil, escala in (("portada", 0, 2), ("portada-movil", 1, 2.5)):
+            pag = await nav.new_page(viewport={"width": 900, "height": 700}, device_scale_factor=escala)
+            await pag.goto(f"{BASE}dev/portada.html?m={movil}")
+            await pag.wait_for_function("window.listo===true", timeout=60000)
+            guardar(Image.open(io.BytesIO(await pag.locator("#p").screenshot(omit_background=True))), f"{nombre}.webp", 88)
+            if not movil:
+                guardar(Image.open(io.BytesIO(await pag.locator("#b").screenshot(omit_background=True))), "abrir.webp", 92)
+        await nav.close()
 
 
 async def animacion(lado=640, n=34, ms=62):
@@ -62,8 +67,10 @@ async def animacion(lado=640, n=34, ms=62):
 
 
 if __name__ == "__main__":
-    que = sys.argv[2] if len(sys.argv) > 2 else ""
-    if que != "solo-animacion":
+    que = sys.argv[2:] or ["portada", "capturas", "animacion"]
+    if "portada" in que:
+        asyncio.run(portada())
+    if "capturas" in que:
         capturas(sys.argv[1])
-    if que != "solo-capturas":
+    if "animacion" in que:
         asyncio.run(animacion())

@@ -1,19 +1,12 @@
 <div align="center">
 
-<img src="icons/icon.svg" width="96" alt="">
+<a href="https://diaz003.github.io/AnotacionesGYM/"><picture><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Diaz003/AnotacionesGYM/main/docs/portada-movil.webp"><img src="docs/portada.webp" alt="AnotacionesGYM: mi libreta del gym en el móvil" width="100%"></picture></a>
 
-# AnotacionesGYM
+<br>
 
-**Mi libreta del gym en el móvil. Negro, blanco y neón. Con un muñeco 3D que enseña cada ejercicio, comida con datos de verdad, mi música y una alarma que no se oye a medias.**
+<a href="https://diaz003.github.io/AnotacionesGYM/"><img src="docs/abrir.webp" alt="Abrir la app" height="50"></a>
 
-![Estado](https://img.shields.io/badge/estado-en%20uso-ff2e88?style=for-the-badge&labelColor=000000)
-![iPhone](https://img.shields.io/badge/iPhone-se%20instala%20como%20app-ffffff?style=for-the-badge&labelColor=000000)
-![Comida](https://img.shields.io/badge/comida-datos%20oficiales-19e3ff?style=for-the-badge&labelColor=000000)
-![Licencia](https://img.shields.io/badge/licencia-todos%20los%20derechos%20reservados-ff2e88?style=for-the-badge&labelColor=000000)
-
-[**Abrir la app**](https://diaz003.github.io/AnotacionesGYM/)
-
-<img src="docs/capturas.webp" alt="Pantallas de Hoy, ejercicios, técnica en 3D y mapa de rangos" width="100%">
+Se instala en el iPhone como una app y funciona sin internet.
 
 </div>
 
@@ -45,21 +38,40 @@ Todo se guarda en el móvil. No hay cuentas ni servidores.
 
 <div align="center">
 
+<p>
 <img src="docs/muneco.webp" width="420" alt="El muñeco 3D haciendo varios ejercicios con los músculos que trabajan en neón">
+</p>
 
-| Hoy | Entrenar | Técnica en 3D |
-|:---:|:---:|:---:|
-| <img src="docs/hoy.webp" width="250" alt="Pantalla de Hoy con la frase del día y la racha"> | <img src="docs/descanso.webp" width="250" alt="Series apuntadas, peso sugerido y descanso"> | <img src="docs/tecnica.webp" width="250" alt="Muñeco 3D enseñando la técnica"> |
+<p>
+<img src="docs/hoy.webp" width="262" alt="Hoy: la frase del día, la racha y lo que toca">
+<img src="docs/descanso.webp" width="262" alt="Entrenar: series apuntadas, peso sugerido y descanso">
+<img src="docs/tecnica.webp" width="262" alt="Técnica: el muñeco 3D haciendo el ejercicio">
+</p>
 
-| Comida | Añadir alimento | Escáner |
-|:---:|:---:|:---:|
-| <img src="docs/comida.webp" width="250" alt="Comidas del día con calorías y macros"> | <img src="docs/anadir.webp" width="250" alt="Buscando pechuga de pollo en la tabla oficial"> | <img src="docs/escaner.webp" width="250" alt="Resultado de escanear un código de barras"> |
+<details>
+<summary><b>Más pantallas</b></summary>
+<br>
 
-| Rangos | Logros | Música |
-|:---:|:---:|:---:|
-| <img src="docs/rangos.webp" width="250" alt="Mapa del cuerpo con el rango de cada músculo"> | <img src="docs/logros.webp" width="250" alt="Racha de semanas y logros"> | <img src="docs/musica.webp" width="250" alt="Reproductor con tus canciones y ajustes de la alarma"> |
+<p>
+<img src="docs/rangos.webp" width="262" alt="Mapa del cuerpo con el rango de cada músculo">
+<img src="docs/logros.webp" width="262" alt="Racha de semanas y logros">
+<img src="docs/ejercicios.webp" width="262" alt="Lista de ejercicios con su muñeco">
+</p>
 
-<sub>Capturas con datos de ejemplo. Con otro color neón se ve así: <a href="docs/cian.webp">cian</a>.</sub>
+<p>
+<img src="docs/comida.webp" width="262" alt="Comidas del día con calorías y macros">
+<img src="docs/anadir.webp" width="262" alt="Preparando un plato con la tabla oficial">
+<img src="docs/escaner.webp" width="262" alt="Resultado de escanear un código de barras">
+</p>
+
+<p>
+<img src="docs/musica.webp" width="262" alt="Reproductor con tus canciones y ajustes de la alarma">
+<img src="docs/cian.webp" width="262" alt="La app con el color neón cian">
+</p>
+
+</details>
+
+<sub>Capturas con datos de ejemplo.</sub>
 
 </div>
 

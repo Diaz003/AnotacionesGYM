@@ -1,0 +1,54 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
+/* portada del README: la saca dev/docs.py (?m=1 para la del móvil) */
+@font-face { font-family: "Cond"; font-weight: 700; font-style: italic; src: url(../fonts/BarlowCondensed-BoldItalic.woff2); }
+@font-face { font-family: "Txt"; font-weight: 500; src: url(../fonts/Barlow-Medium.woff2); }
+@font-face { font-family: "Btn"; font-weight: 600; src: url(../fonts/Barlow-SemiBold.woff2); }
+:root { --n: #ff2e88; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; }
+.p { position: relative; width: 846px; height: 400px; border-radius: 20px; overflow: hidden; background: #000; color: #fff; isolation: isolate; }
+.p::before { content: ""; position: absolute; inset: 0; z-index: -2; background: repeating-conic-gradient(from 0deg at 66% 46%, rgba(255,255,255,.075) 0 .45deg, transparent .45deg 4deg); -webkit-mask: radial-gradient(circle at 66% 46%, transparent 0 16%, #000 70%); }
+.p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid #2e2e34; }
+.luz { position: absolute; z-index: -1; left: 58%; top: 50%; width: 760px; height: 560px; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255,46,136,.36), rgba(255,46,136,.09) 55%, transparent); }
+.puntos { position: absolute; z-index: -1; right: 0; top: 0; width: 62%; height: 74%; background: radial-gradient(circle, var(--n) 1px, transparent 1.5px) 0 0 / 7px 7px; opacity: .55; -webkit-mask: linear-gradient(215deg, #000, transparent 62%); }
+.kanji { position: absolute; z-index: -1; right: 16px; top: 8px; font: 700 190px/1 "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; color: transparent; -webkit-text-stroke: 1.4px rgba(255,255,255,.2); }
+canvas { position: absolute; }
+.t { position: absolute; left: 38px; bottom: 40px; }
+.t p { font: 500 16px/1.4 "Txt"; color: #b9b9c2; }
+.t h1 { font: italic 700 72px/.86 "Cond"; letter-spacing: -.8px; margin: 10px 0 0 -3px; text-shadow: 0 0 26px #000, 0 0 8px #000; }
+.t h1 b { color: var(--n); font-size: 106px; line-height: .82; display: block; text-shadow: 0 0 34px rgba(255,46,136,.55); }
+.t i { display: block; width: 92px; height: 7px; background: var(--n); transform: skewX(-22deg); margin: 18px 0 0 4px; box-shadow: 0 0 18px rgba(255,46,136,.7); }
+.m { width: 420px; height: 560px; }
+.m::before { background: repeating-conic-gradient(from 0deg at 50% 62%, rgba(255,255,255,.075) 0 .45deg, transparent .45deg 4deg); -webkit-mask: radial-gradient(circle at 50% 62%, transparent 0 18%, #000 74%); }
+.m .luz { left: 50%; top: 64%; width: 600px; }
+.m .t { left: 28px; top: 26px; bottom: auto; }
+.m .t h1 { font-size: 66px; } .m .t h1 b { font-size: 92px; }
+.m .kanji { font-size: 140px; top: 12px; right: 12px; }
+.boton { display: inline-block; padding: 15px 34px 16px; background: var(--n); color: #000; font: 600 19px/1 "Btn"; clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%); }
+</style></head><body><div class="p" id="p"><div class="luz"></div><div class="puntos"></div><div class="kanji">鉄</div><div id="figs"></div>
+<div class="t"><p>Mi libreta del gym en el móvil</p><h1>Anotaciones<b>GYM</b></h1><i></i></div></div>
+<div style="padding:20px"><span class="boton" id="b">Abrir la app</span></div>
+<script src="../js/visor3d.js"></script><script>
+(async () => {
+  const movil = new URLSearchParams(location.search).get("m") === "1";
+  if (movil) document.getElementById("p").classList.add("m");
+  // ejercicio, momento, ángulo, altura del dibujo, centro x, base y, brillo
+  const F = movil
+    ? [["dominadas-asistidas", 0.9, 205, 262, 96, 544, 0.78], ["zancadas", 1, 318, 236, 338, 544, 0.86], ["curl-biceps", 0.62, 22, 356, 214, 546, 1]]
+    : [["dominadas-asistidas", 0.9, 205, 326, 452, 386, 0.78], ["zancadas", 1, 318, 270, 742, 386, 0.86], ["curl-biceps", 0.62, 22, 374, 600, 388, 1]];
+  const K = 6, gl = document.createElement("canvas"); gl.style.cssText = "position:fixed;left:-9999px;width:400px;height:400px"; document.body.appendChild(gl);
+  const v = await Visor3D.crear(gl, { base: "../modelos/", captura: true, dpr: K, interactivo: false, halo: false, margen: 1.01 });
+  v.scene.traverse((o) => { if (o.material && o.material.type === "ShadowMaterial") o.visible = false; });
+  for (const [id, t, az, h, x, y, luz] of F) {
+    v.mostrar(id); v.pose(t); v.vista(az, 0.05);
+    const c = document.createElement("canvas"); c.width = c.height = 400 * K;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(gl, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data; let a = c.width, b = 0, e = c.height, f = 0;   // recorte justo a la figura
+    for (let j = 0; j < c.height; j += 2) for (let i = 0; i < c.width; i += 2) if (d[(j * c.width + i) * 4 + 3] > 24) { if (i < a) a = i; if (i > b) b = i; if (j < e) e = j; if (j > f) f = j; }
+    const s = document.createElement("canvas"), w = b - a + 2, q = f - e + 2; s.width = w; s.height = q; s.getContext("2d").drawImage(c, -a, -e);
+    s.style.cssText = `height:${h}px;left:${x - (h * w) / q / 2}px;top:${y - h}px;filter:brightness(${luz}) drop-shadow(0 0 16px rgba(255,46,136,.35))`;
+    document.getElementById("figs").appendChild(s);
+  }
+  await document.fonts.ready; window.listo = true;
+})();
+</script></body></html>
